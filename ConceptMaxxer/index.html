@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101217"><title>ConceptMaxxer</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#f7f8fc;background:radial-gradient(ellipse at top,#1b2131,transparent 520px),#0e1015;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color-scheme:dark;min-height:100vh}main{margin:auto;width:min(94%,616px);padding:clamp(14px,4vh,42px) 5px 32px}header,.row,.pair,.entry,.line{display:flex;align-items:center;gap:10px}header,.row,.line{justify-content:space-between}header{margin-bottom:26px}strong{font-size:19px;letter-spacing:-.8px}strong b{color:#94edce}svg{vertical-align:middle}button,input,a{font:inherit;color:inherit}button,a{cursor:pointer;border:0;background:none;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:550;text-decoration:none}button:disabled{opacity:.42;cursor:default}button:hover:enabled,a:hover{background:#ffffff12}button:focus-visible,a:focus-visible{outline:2px solid #9ceccc}small,.muted,footer{font-size:13px;color:#a9b1c5}#sync{color:#a8edd8;background:#1d3232;font-size:12px;max-width:44%;overflow-wrap:anywhere}section,dialog{border-radius:22px;background:#191d26;border:1px solid #303644;box-shadow:0 14px 38px #0002;padding:clamp(14px,4vw,24px)}h1{font-size:21px;margin:0;letter-spacing:-.6px}progress{appearance:none;border:0;width:100%;height:6px;border-radius:6px;overflow:hidden;margin:14px 0 18px;background:#323746}progress::-webkit-progress-bar{background:#323746}progress::-webkit-progress-value{background:#95f0ce;border-radius:6px}progress::-moz-progress-bar{background:#95f0ce}#count{color:#c4cfde;font-variant-numeric:tabular-nums}.pair{gap:6px;justify-content:center}.tile{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(165deg,var(--shade),#212633);border:1px solid #ffffff10;border-radius:16px;padding:20px 6px 16px;overflow-wrap:anywhere;font-size:clamp(18px,4.5vw,24px);font-weight:650;letter-spacing:-.6px}.tile span{max-width:100%}.tile svg{height:60px;width:60px}.tile small{font:12px system-ui;letter-spacing:0;color:#b2bcd2}.plus{font-size:24px;color:#98a2b9}.entry{background:#10141c;border:1px solid #535c71;border-radius:14px;padding:5px;gap:4px}.entry:focus-within{border-color:#8dedcb;box-shadow:0 0 0 3px #8dedcb10}input{width:100%;min-width:0;background:none;border:0;outline:0;padding:10px;font-size:17px}input::placeholder{color:#98a2b6}.primary,button.primary:hover:enabled{background:#99f0cd;color:#0c2820;font-weight:700;white-space:nowrap;padding:12px 17px}.primary:hover:enabled{filter:brightness(1.08)}#feedback{margin:14px 0 8px;min-height:19px;display:block;overflow-wrap:anywhere}#choices{display:flex;gap:6px;overflow:auto}#choices button{background:#2d3647;white-space:nowrap;margin-top:8px}.actions{margin-top:6px;color:#b6c1d6}.actions button{font-size:13px}.actions button:first-child{padding-left:3px}.actions button:last-child{padding-right:3px}#stats{margin:18px 2px;font-size:14px;color:#c4cbd9}details{border-top:1px solid #303643;margin-top:12px}summary{padding:14px 2px;cursor:pointer;font-weight:600}.line{padding:9px 2px;border-top:1px solid #ffffff0c;font-size:14px;overflow-wrap:anywhere}.line span:last-child{color:#a7ebd6;text-align:right}footer{margin-top:10px;flex-wrap:wrap}footer a{color:#9de7d0}dialog{width:min(94%,450px);color:white}dialog::backdrop{background:#050710c9}dialog p{color:#bcc6d9;overflow-wrap:anywhere}dialog button{background:#30394a;margin:3px}#notice{color:#ffd399;overflow-wrap:anywhere}#notice:empty{display:none}#list{max-height:44vh;overflow:auto}#cmp{white-space:nowrap} @media(max-width:410px),(max-height:660px){header{margin-bottom:12px}strong{font-size:17px}.tile{padding:12px 4px}.tile svg{width:44px;height:44px}progress{margin:10px 0}.actions button{font-size:12px;padding:8px 4px}.primary{padding:12px}#stats{margin:12px 0}h1{font-size:18px}}
+*{box-sizing:border-box}body{margin:0;color:#f7f8fc;background:radial-gradient(ellipse at top,#1b2131,transparent 520px),#0e1015;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color-scheme:dark;min-height:100vh}main{margin:auto;width:min(94%,616px);padding:clamp(14px,4vh,42px) 5px 32px}header,.row,.pair,.entry,.line{display:flex;align-items:center;gap:10px}header,.row,.line{justify-content:space-between}header{margin-bottom:26px}strong{font-size:19px;letter-spacing:-.8px}strong b{color:#94edce}svg{vertical-align:middle}button,input,a{font:inherit;color:inherit}button,a{cursor:pointer;border:0;background:none;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:550;text-decoration:none}button:disabled{opacity:.42;cursor:default}button:hover:enabled,a:hover{background:#ffffff12}button:focus-visible,a:focus-visible{outline:2px solid #9ceccc}small,.muted,footer{font-size:13px;color:#a9b1c5}#sync{color:#a8edd8;background:#1d3232;font-size:12px;max-width:44%;overflow-wrap:anywhere}section,dialog{border-radius:22px;background:#191d26;border:1px solid #303644;box-shadow:0 14px 38px #0002;padding:clamp(14px,4vw,24px)}h1{font-size:21px;margin:0;letter-spacing:-.6px}progress{appearance:none;border:0;width:100%;height:6px;border-radius:6px;overflow:hidden;margin:14px 0 18px;background:#323746}progress::-webkit-progress-bar{background:#323746}progress::-webkit-progress-value{background:#95f0ce;border-radius:6px}progress::-moz-progress-bar{background:#95f0ce}#count{color:#c4cfde;font-variant-numeric:tabular-nums}.pair{gap:6px;justify-content:center}.tile{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(165deg,var(--shade),#212633);border:1px solid #ffffff10;border-radius:16px;padding:20px 6px 16px;overflow-wrap:anywhere;font-size:clamp(18px,4.5vw,24px);font-weight:650;letter-spacing:-.6px}.tile span{max-width:100%}.tile svg{height:60px;width:60px}.tile small{font:12px system-ui;letter-spacing:0;color:#b2bcd2}.plus{font-size:24px;color:#98a2b9}.entry{background:#10141c;border:1px solid #535c71;border-radius:14px;padding:5px;gap:4px}.entry:focus-within{border-color:#8dedcb;box-shadow:0 0 0 3px #8dedcb10}input{width:100%;min-width:0;background:none;border:0;outline:0;padding:10px;font-size:17px}input::placeholder{color:#98a2b6}.primary,button.primary:hover:enabled{background:#99f0cd;color:#0c2820;font-weight:700;white-space:nowrap;padding:12px 17px}.primary:hover:enabled{filter:brightness(1.08)}#feedback{margin:14px 0 8px;min-height:19px;display:block;overflow-wrap:anywhere}#choices{display:flex;gap:6px;overflow:auto}#choices button{background:#2d3647;white-space:nowrap;margin-top:8px}.actions{margin-top:6px;color:#b6c1d6}.actions button{font-size:13px}.actions button:first-child{padding-left:3px}.actions button:last-child{padding-right:3px}#stats{margin:18px 2px;font-size:14px;color:#c4cbd9}details{border-top:1px solid #303643;margin-top:12px}summary{padding:14px 2px;cursor:pointer;font-weight:600}.line{padding:9px 2px;border-top:1px solid #ffffff0c;font-size:14px;overflow-wrap:anywhere}.line span:last-child{color:#a7ebd6;text-align:right}footer{margin-top:10px;flex-wrap:wrap}footer a{color:#9de7d0}dialog{width:min(94%,450px);color:white}dialog::backdrop{background:#050710c9}dialog input{display:block;background:#10141c;border:1px solid #535c71;border-radius:10px;margin:8px 0}dialog input:focus{border-color:#99f0cd}dialog p{color:#bcc6d9;overflow-wrap:anywhere}dialog button{background:#30394a;margin:3px}#notice{color:#ffd399;overflow-wrap:anywhere}#notice:empty{display:none}#list{max-height:44vh;overflow:auto}#cmp{white-space:nowrap} @media(max-width:410px),(max-height:660px){header{margin-bottom:12px}strong{font-size:17px}.tile{padding:12px 4px}.tile svg{width:44px;height:44px}progress{margin:10px 0}.actions button{font-size:12px;padding:8px 4px}.primary{padding:12px}#stats{margin:12px 0}h1{font-size:18px}}
 </style></head>
 <body><main><header><strong><svg width="27" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 9 14 2 26 9 14 16Z" fill="#a1f2d5"/><path d="m2 15 12 7 12-7M2 20l12 7 12-7" fill="none" stroke="#8da3ff" stroke-width="2.3"/></svg> Concept<b>Maxxer</b></strong><button id="sync">Local save</button></header>
 <p id="notice" role="alert"></p>
@@ -122,7 +122,7 @@ async function record(raw){
  if(!undo){if(ids.has(key(x)))x=items[ids.get(key(x))].name;log.push(legacyUndo?x:'\0'+seed+'\0'+x);legacyUndo=false}
  try{
  dirty=true;await persist(log,crypto.randomUUID(),Math.min(n,log.length))
- if(undo){localSeed=seed;localStorage.setItem("cm-seed",seed);lastKnown='';rebuild(log);if(x===decode(x)){legacyUndo=true;j=Math.floor((Math.sqrt(8*n+1)-1)/2);i=n-tri(j)}}else step(log[n])
+ if(undo){localSeed=seed;localStorage.setItem("cm-seed",seed);cachedPrev='';lastKnown='';rebuild(log);if(x===decode(x)){legacyUndo=true;j=Math.floor((Math.sqrt(8*n+1)-1)/2);i=n-tri(j)}}else step(log[n])
  input.value=undo?decode(x):'';feedback(undo?'Undone. Correct the result below.':prev!==level?'Tier complete. Now mixing complexity '+level+'.':(x||'No result')+' saved · '+fmt(old+1)+' total')
  render();input.focus({preventScroll:true});if(undo)input.select()
  }catch(e){dirty=was;await read();fault(e)}finally{busy=false;kick()}
@@ -134,7 +134,7 @@ function download(rows=log){
 async function replace(rows,cloudRev){
  if(busy||uploading)return
  busy=true
- try{lastKnown='';rebuild(rows);if(cloudRev!==undefined){base=cloudRev;dirty=false}else dirty=true
+ try{cachedPrev='';lastKnown='';rebuild(rows);if(cloudRev!==undefined){base=cloudRev;dirty=false}else dirty=true
  await persist(rows,crypto.randomUUID(),0);log=rows;input.value='';render();feedback('Save loaded.');collision=false;message('')
  }catch(e){await read();fault(e)}finally{busy=false;kick()}
 }
@@ -147,10 +147,29 @@ $('sync').onclick=$('backup').onclick=()=>{
  if(auth.currentUser){desc='Signed in as '+auth.currentUser.email+'. '+$('sync').textContent+'.'
  opts.push(['Retry sync',()=>{collision=false;kick()}],['Sign out',()=>authSDK.signOut(auth)])
  if(collision)opts.unshift(['Review saves',resolveConflict])
- }else opts.unshift(['Connect Google',()=>authSDK.signInWithPopup(auth,new authSDK.GoogleAuthProvider()).catch(fault)])
+ }else opts.unshift(['Sign in',login])
  }else desc+=' Firebase is not configured or could not load.'
  dialog('Save & sync',desc,opts)
 }
+function login(){
+ if(window.cmGoogle){authSDK.signInWithPopup(auth,new authSDK.GoogleAuthProvider()).catch(fault);return}
+ dialog('Sync your progress','Use the same login on your phone and computer.')
+ const form=document.createElement('form')
+ form.innerHTML='<input type="email" name="email" placeholder="Email address" aria-label="Email address" autocomplete="username" required><input type="password" name="pw" placeholder="Password" aria-label="Password" autocomplete="current-password" minlength="6" required><p role="status"></p><button class="primary">Sign in</button><button value="new">Create account</button><button type="button">Reset password</button>'
+ $('body').append(form)
+ const note=form.querySelector('p'),mail=form.elements.email,pw=form.elements.pw
+ mail.focus()
+ form.onsubmit=async e=>{e.preventDefault()
+ let action=e.submitter?.value==='new'?authSDK.createUserWithEmailAndPassword:authSDK.signInWithEmailAndPassword
+ if(note.dataset.wait)return
+ note.dataset.wait='1';note.textContent='Connecting…'
+ try{await action(auth,mail.value.trim(),pw.value);pw.value='';$('modal').close();message('')}
+ catch(err){note.textContent=err.code==='auth/invalid-credential'?'Check the email and password, or create an account.':err.message}
+ finally{delete note.dataset.wait}}
+ form.lastChild.onclick=async()=>{if(!mail.reportValidity())return
+ try{await authSDK.sendPasswordResetEmail(auth,mail.value.trim());note.textContent='If an account exists, check your email.'}catch(e){note.textContent=e.message}}
+}
+$('sync').onclick=()=>auth&&!auth.currentUser?login():$('backup').click()
 const openDB=indexedDB.open('conceptmaxxer.v1',1)
 openDB.onupgradeneeded=()=>openDB.result.createObjectStore('s')
 openDB.onerror=()=>message('Browser storage unavailable. Enable site data to save progress.')
@@ -159,7 +178,7 @@ const config=window.ConceptMaxxerFirebase||null
 async function connect(){
  if(!config)return
  try{
- let [app,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import('https://www.gstatic.com/firebasejs/13.5.1/firebase-'+x+'.js')))
+ let [app,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+x+'.js')))
  let instance=app.initializeApp(config,'conceptmaxxer');authSDK=A;auth=A.getAuth(instance);fs=F;storeDB=F.getFirestore(instance)
  A.onAuthStateChanged(auth,user=>{
  stopWatch?.();cloud=null;remote=undefined;collision=false;statusText('Local save')
@@ -173,13 +192,14 @@ async function connect(){
 const chunk=256
 async function pull(ref,h){
  let blocks=[h.tail||[]],p=h.prev,remain=h.n-blocks[0].length
+ if(p&&cachedPrev===p&&cacheEnd===remain&&n>=remain)return log.slice(0,remain).concat(blocks[0])
  while(p&&remain>0){let snap=await fs.getDocFromServer(fs.doc(ref,'blocks',p));let part=snap.data();if(!part||part.rows.length!==chunk)throw Error('Incomplete cloud save');blocks.push(part.rows);p=part.prev;remain-=chunk}
  if(remain!==0||p)throw Error('Invalid cloud length')
  return blocks.reverse().flat()
 }
 async function resolveConflict(){
  let h=remote,ref=cloud
- dialog('Two saves found','This device has '+n+' pairs. Firebase has '+h.n+'. Export a backup before choosing. Nothing is merged automatically.',[['Export local',()=>download()],['Use cloud',async()=>{try{let rows=await pull(ref,h);if(h.rev===remote.rev&&confirm('Replace local progress with '+rows.length+' cloud pairs?')){download();await replace(rows,h.rev)}}catch(e){fault(e)}}],['Keep local',async()=>{try{let rows=await pull(ref,h);if(h.rev===remote.rev&&confirm('Replace '+h.n+' cloud pairs with '+n+' local pairs?')){download(rows);base=h.rev;dirty=true;collision=false;message('');kick(true)}}catch(e){fault(e)}}]])
+ dialog('Two saves found','This device has '+n+' pairs. Firebase has '+h.n+'. Export a backup before choosing. Nothing is merged automatically.',[['Export local',()=>download()],['Use cloud',async()=>{try{let rows=await pull(ref,h);if(h.rev===remote.rev&&confirm('Replace local progress with '+rows.length+' cloud pairs?')){download();await replace(rows,h.rev)}}catch(e){fault(e)}}],['Keep local',async()=>{try{let rows=await pull(ref,h);if(h.rev===remote.rev&&confirm('Replace '+h.n+' cloud pairs with '+n+' local pairs?')){download(rows);base=h.rev;cachedPrev='';lastKnown='';dirty=true;collision=false;message('');kick(true)}}catch(e){fault(e)}}]])
 }
 let timer
 function kick(force=false){clearTimeout(timer);if(cloud&&remote&&!collision){statusText('Syncing…');timer=setTimeout(()=>syncNow(force),250)}}
@@ -193,9 +213,9 @@ async function syncNow(force){
  let rows=await pull(ref,h);if(v!==rev||busy||ref!==cloud||remote.rev!==h.rev){kick();return}
  let common=rows.slice(0,Math.min(n,rows.length)).every((x,k)=>x===log[k])
  if((dirty&&(!common||n>rows.length))||input.value){collision=true;statusText('Review saves');message('Cloud progress changed. Open Save & sync to choose a save.');return}
- uploading=false;await replace(rows,h.rev);return
+ uploading=false;await replace(rows,h.rev);if(base===h.rev){cachedPrev=h.prev;cacheEnd=h.n-h.tail.length;lastKnown=h.rev}return
  }
- if(!dirty){statusText('Synced');return}
+ if(!dirty){statusText('Synced');if(h.prev){cachedPrev=h.prev;cacheEnd=h.n-h.tail.length;lastKnown=h.rev}return}
  const count=n,token=crypto.randomUUID(),cut=Math.floor(count/chunk)*chunk
  let prev=h.prev||'',offset=h.n-(h.tail||[]).length
  if(force||offset>cut||!v||offset&&(!lastKnown||lastKnown!==h.rev)){offset=0;prev=''}
@@ -207,11 +227,11 @@ async function syncNow(force){
  await fs.runTransaction(storeDB,async tx=>{let cur=(await tx.get(ref)).data();if((cur?.rev||'')!==h.rev)throw Error('Progress changed. Retry sync.');tx.set(ref,head)})
  if(ref!==cloud)return
  if(remote.rev===h.rev)remote=head
- base=token;lastKnown=token
+ base=token;if(v===rev){lastKnown=token;cachedPrev=prev;cacheEnd=cut}
  if(!busy&&v===rev){dirty=false;await persist(log,rev,0,true)}
  kick()
  }catch(e){statusText('Saved locally');fault(e)}finally{uploading=false}
 }
-let lastKnown=''
+let lastKnown='',cachedPrev='',cacheEnd=0
 addEventListener('online',()=>kick())
 </script></body></html>
