@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101217"><title>ConceptMaxxer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f7f8fc;background:radial-gradient(ellipse at top,#1b2131,transparent 520px),#0e1015;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color-scheme:dark;min-height:100vh}main{margin:auto;width:min(94%,616px);padding:clamp(14px,4vh,42px) 5px 32px}header,.row,.pair,.entry,.line{display:flex;align-items:center;gap:10px}header,.row,.line{justify-content:space-between}header{margin-bottom:26px}strong{font-size:19px;letter-spacing:-.8px}strong b{color:#94edce}svg{vertical-align:middle}button,input,a{font:inherit;color:inherit}button,a{cursor:pointer;border:0;background:none;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:550;text-decoration:none}button:disabled{opacity:.42;cursor:default}button:hover:enabled,a:hover{background:#ffffff12}button:focus-visible,a:focus-visible{outline:2px solid #9ceccc}small,.muted,footer{font-size:13px;color:#a9b1c5}#sync{color:#a8edd8;background:#1d3232;font-size:12px;max-width:44%;overflow-wrap:anywhere}section,dialog{border-radius:22px;background:#191d26;border:1px solid #303644;box-shadow:0 14px 38px #0002;padding:clamp(14px,4vw,24px)}h1{font-size:21px;margin:0;letter-spacing:-.6px}progress{appearance:none;border:0;width:100%;height:6px;border-radius:6px;overflow:hidden;margin:14px 0 18px;background:#323746}progress::-webkit-progress-bar{background:#323746}progress::-webkit-progress-value{background:#95f0ce;border-radius:6px}progress::-moz-progress-bar{background:#95f0ce}#count{color:#c4cfde;font-variant-numeric:tabular-nums}.pair{gap:6px;justify-content:center}.tile{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(165deg,var(--shade),#212633);border:1px solid #ffffff10;border-radius:16px;padding:20px 6px 16px;overflow-wrap:anywhere;font-size:clamp(18px,4.5vw,24px);font-weight:650;letter-spacing:-.6px}.tile span{max-width:100%}.tile svg{height:60px;width:60px}.tile small{font:12px system-ui;letter-spacing:0;color:#b2bcd2}.plus{font-size:24px;color:#98a2b9}.entry{background:#10141c;border:1px solid #535c71;border-radius:14px;padding:5px;gap:4px}.entry:focus-within{border-color:#8dedcb;box-shadow:0 0 0 3px #8dedcb10}input{width:100%;min-width:0;background:none;border:0;outline:0;padding:10px;font-size:17px}input::placeholder{color:#98a2b6}.primary,button.primary:hover:enabled{background:#99f0cd;color:#0c2820;font-weight:700;white-space:nowrap;padding:12px 17px}.primary:hover:enabled{filter:brightness(1.08)}#feedback{margin:14px 0 8px;min-height:19px;display:block;overflow-wrap:anywhere}#choices{display:flex;gap:6px;overflow:auto}#choices button{background:#2d3647;white-space:nowrap;margin-top:8px}.actions{margin-top:6px;color:#b6c1d6}.actions button{font-size:13px}.actions button:first-child{padding-left:3px}.actions button:last-child{padding-right:3px}#stats{margin:18px 2px;font-size:14px;color:#c4cbd9}details{border-top:1px solid #303643;margin-top:12px}summary{padding:14px 2px;cursor:pointer;font-weight:600}.line{padding:9px 2px;border-top:1px solid #ffffff0c;font-size:14px;overflow-wrap:anywhere}.line span:last-child{color:#a7ebd6;text-align:right}footer{margin-top:10px;flex-wrap:wrap}footer a{color:#9de7d0}dialog{width:min(94%,450px);color:white}dialog::backdrop{background:#050710c9}dialog p{color:#bcc6d9;overflow-wrap:anywhere}dialog button{background:#30394a;margin:3px}#notice{color:#ffd399;overflow-wrap:anywhere}#notice:empty{display:none}#list{max-height:44vh;overflow:auto}#cmp{white-space:nowrap} @media(max-width:410px),(max-height:660px){header{margin-bottom:12px}strong{font-size:17px}.tile{padding:12px 4px}.tile svg{width:44px;height:44px}progress{margin:10px 0}.actions button{font-size:12px;padding:8px 4px}.primary{padding:12px}#stats{margin:12px 0}h1{font-size:18px}}
+</style></head>
+<body><main><header><strong><svg width="27" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 9 14 2 26 9 14 16Z" fill="#a1f2d5"/><path d="m2 15 12 7 12-7M2 20l12 7 12-7" fill="none" stroke="#8da3ff" stroke-width="2.3"/></svg> Concept<b>Maxxer</b></strong><button id="sync">Local save</button></header>
+<p id="notice" role="alert"></p>
+<section><div class="row"><h1 id="cmp">Complexity 1</h1><span id="count"></span></div><progress aria-label="Tier progress" id="bar"></progress>
+<div id="pair" class="pair"></div>
+<small id="feedback" aria-live="polite">Make this pair in Concepts. Tap an ingredient to copy.</small>
+<form id="form" class="entry"><input aria-label="Result from Concepts" id="result" autocomplete="off" autocapitalize="words" maxlength="120" placeholder="Enter result" enterkeyhint="next" autofocus><button class="primary" id="next">Next ↵</button></form>
+<div id="choices"></div>
+<div class="row actions"><button id="undo" title="Ctrl + Z">Undo</button><button id="blank" title="Ctrl + Enter">No result</button><a href="https://conceptsgame.io/" target="_blank" rel="noopener">Open Concepts</a></div></section>
+<div class="row" id="stats"><span id="owned"></span><span id="done"></span></div>
+<details open><summary>Recent combinations</summary><div id="list"></div></details>
+<footer class="row"><button id="help">How it works</button><button id="backup">Save & sync</button></footer>
+<dialog id="modal"><div class="row"><h1 id="title"></h1><button id="close">Close</button></div><div id="body"></div></dialog>
+<input id="file" type="file" accept=".json" hidden>
+</main><script src="./firebase-config.js"></script><script>
+'use strict'
+const $=id=>document.getElementById(id), input=$('result'), fmt=n=>n.toLocaleString(), key=x=>x.trim().replace(/\s+/gu,' ').normalize('NFC').toLowerCase()
+const shapes=[
+'<path fill="#68baff" d="M32 3C25 16 11 28 11 41a21 21 0 0 0 42 0C53 28 39 16 32 3"/><path d="M19 40q0 10 10 13" stroke="#d6f5ff" stroke-width="5" fill="none" stroke-linecap="round"/>',
+'<path fill="#ff8557" d="M30 2q4 16-10 26l-3-9Q-8 60 32 62q35-3 17-41l-6 10Q46 12 30 2"/><path fill="#ffdd86" d="M34 29q2 6-8 14t6 18q18-5 2-32"/>',
+'<path fill="#71dab2" d="M1 54 23 12l12 19 9-10 19 33Z"/><path fill="#327f70" d="M23 12v42h40L44 21l-9 10Z"/><path fill="#dcf9ef" d="M13 31 23 12l12 19-12-5Z"/>',
+'<path fill="none" stroke="#c2b4ff" stroke-linecap="round" stroke-width="5" d="M5 23h27a8 8 0 1 0-8-8M11 33h39a8 8 0 1 0-8-8M6 43h29a8 8 0 1 1-8 8"/>']
+let items,ids,log=[],n=0,j=0,i=0,level=1,start=0,end=4,rev='',busy=false,ready=false
+function init(){items=['Water','Fire','Earth','Air'].map(name=>({name,c:1}));ids=new Map(items.map((a,k)=>[key(a.name),k]));n=i=j=start=0;level=1;end=4}
+function step(x){
+ if(j>=items.length||typeof x!=='string'||x.length>120||x&& !key(x))throw Error('Invalid save entry')
+ if(x&&!ids.has(key(x))){ids.set(key(x),items.length);items.push({name:x,c:level+1})}
+ n++;if(++i>j){i=0;j++}
+ if(j===end&&j<items.length){level++;start=end;end=items.length}
+}
+function rebuild(rows){init();for(const x of rows)step(x)}
+const tri=k=>k*(k+1)/2
+function line(a,b){let el=document.createElement('div');el.className='line';for(const t of [a,b]){let s=document.createElement('span');s.textContent=t;el.append(s)}$('list').append(el)}
+function tile(k){
+ let b=document.createElement('button'),a=items[k];b.className='tile';b.style.setProperty('--shade',['#223c59','#482e2c','#1e403a','#342e54'][k%4]);b.title='Copy '+a.name
+ b.innerHTML='<svg viewBox="0 0 64 64">'+(shapes[k]||'<path fill="#a2edda" d="M32 2 58 17v30L32 62 6 47V17Z"/><text x="32" y="42" font-size="29" text-anchor="middle" fill="#143348"></text>')+'</svg><span></span><small>Complexity '+a.c+'</small>'
+ if(k>=4)b.querySelector('text').textContent=Array.from(a.name)[0].toUpperCase()
+ b.querySelector('span').textContent=a.name;b.onclick=async()=>{try{await navigator.clipboard.writeText(a.name);feedback('Copied '+a.name)}catch{feedback('Copy unavailable')}};return b
+}
+function feedback(s){$('feedback').textContent=s}
+function render(){
+ let over=j>=items.length,done=n-tri(start),total=tri(end)-tri(start)
+ $('cmp').textContent=over?'All pairs complete':'Complexity '+level
+ $('count').textContent=fmt(done)+' / '+fmt(total);$('bar').max=total;$('bar').value=done
+ $('pair').replaceChildren();if(!over){let p=document.createElement('span');p.className='plus';p.textContent='+';$('pair').append(tile(j),p,tile(i))}
+ for(const el of [input,$('next'),$('blank')])el.disabled=over
+ $('undo').disabled=!n;$('owned').textContent=fmt(items.length)+' concepts';$('done').textContent=fmt(n)+' pairs logged'
+ $('choices').replaceChildren();$('list').replaceChildren()
+ if(!n)line('Your first 10 pairs use the four starters.','')
+ for(let k=n-1;k>=Math.max(0,n-30);k--){let a=Math.floor((Math.sqrt(8*k+1)-1)/2);line(items[a].name+' + '+items[k-tri(a)].name,log[k]||'No result')}
+ if(over)feedback('Every possible pair from your items is logged.')
+}
+function suggest(){
+ $('choices').replaceChildren();const s=key(input.value);if(!s)return
+ for(const [id,k] of ids)if(id.startsWith(s)){let b=document.createElement('button');b.textContent=items[k].name;b.onmousedown=e=>e.preventDefault();b.onclick=()=>record(b.textContent);$('choices').append(b);if($('choices').childElementCount===4)break}
+}
+input.oninput=suggest
+$('form').onsubmit=e=>{e.preventDefault();if(key(input.value))record(input.value);else feedback('Type the result, or choose No result.')}
+$('blank').onclick=()=>record('');$('undo').onclick=()=>record(null)
+input.onkeydown=e=>{if(e.repeat&&e.key==='Enter'){e.preventDefault();return}
+ if(e.key==='Tab'&&!e.shiftKey&&$('choices').firstChild){e.preventDefault();input.value=$('choices').firstChild.textContent;suggest()}
+ if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();record('')}
+ if(e.ctrlKey&&e.key.toLowerCase()==='z'&&!input.value){e.preventDefault();record(null)}}
+function dialog(title,txt,buttons=[]){$('title').textContent=title;$('body').replaceChildren();let p=document.createElement('p');p.textContent=txt;$('body').append(p);for(const [label,fn] of buttons){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('modal').close();fn()};$('body').append(b)}$('modal').showModal()}
+$('close').onclick=()=>$('modal').close()
+$('help').onclick=()=>dialog('How it works','Keep Concepts open beside this window. Combine the two items there, then enter the result here. Enter saves and advances. Tab completes a suggestion. Ctrl + Enter records no result. Ctrl + Z with an empty field undoes the last pair. Each pair appears once, including self-pairs. A result is one level above its higher ingredient. Known items keep their lowest level. This companion never accesses your game account.')
+</script>
+<script>
+let db,base='',owner='',cloud=null,remote,stopWatch,auth,authSDK,fs,storeDB,uploading=false,dirty=false,collision=false
+const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('conceptmaxxer.v1'):null
+const message=s=>$('notice').textContent=s,statusText=s=>$('sync').textContent=s
+function fault(e){message(e.message||String(e))}
+function read(){
+ return new Promise((ok,bad)=>{
+ let tx=db.transaction('s'),s=tx.objectStore('s'),r=s.get('meta'),data=s.getAll(IDBKeyRange.lowerBound(0),undefined)
+ tx.oncomplete=()=>{try{let m=r.result||{};let rows=data.result.filter(x=>typeof x==='string');if(rows.length!==(m.n||0))throw Error('Save length mismatch')
+ rebuild(rows);log=rows;rev=m.rev||'';base=m.base||'';owner=m.owner||'';dirty=!!m.dirty;render();ready=true;ok()}catch(e){bad(e)}};tx.onabort=()=>bad(tx.error)})
+}
+function persist(rows,version,from,metaOnly=false){
+ return new Promise((ok,bad)=>{
+ const tx=db.transaction('s','readwrite'),s=tx.objectStore('s'),r=s.get('meta')
+ r.onsuccess=()=>{if((r.result?.rev||'')!==rev){tx.abort();return}
+ if(!metaOnly){s.delete(IDBKeyRange.bound(from,Number.MAX_SAFE_INTEGER))
+ for(let k=from;k<rows.length;k++)s.put(rows[k],k)}
+ s.put({rev:version,n:rows.length,base,owner,dirty},'meta')}
+ tx.oncomplete=()=>{rev=version;channel?.postMessage(rev);ok()};tx.onabort=()=>bad(tx.error||Error('Another window changed the save. Reload before continuing.'))})
+}
+async function record(raw){
+ if(busy||!ready||raw===null&&!n||raw!==null&&j>=items.length)return
+ busy=true;let prev=level,old=n,undo=raw===null,x=undo?log.pop():raw.trim().replace(/\s+/gu,' '),was=dirty
+ if(!undo){if(ids.has(key(x)))x=items[ids.get(key(x))].name;log.push(x)}
+ try{
+ dirty=true;await persist(log,crypto.randomUUID(),Math.min(n,log.length))
+ if(undo){lastKnown='';rebuild(log)}else step(x)
+ input.value=undo?x:'';feedback(undo?'Undone. Correct the result below.':prev!==level?'Tier complete. Now mixing complexity '+level+'.':(x||'No result')+' saved · '+fmt(old+1)+' total')
+ render();input.focus({preventScroll:true});if(undo)input.select()
+ }catch(e){dirty=was;await read();fault(e)}finally{busy=false;kick()}
+}
+if(channel)channel.onmessage=async e=>{if(e.data!==rev&&!busy&&!uploading){if(input.value){ready=false;message('Progress changed in another window. Reload before entering another result.');return}await read();feedback('Updated from another window.');kick()}}
+function download(rows=log){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({conceptMaxxer:1,results:rows})],{type:'application/json'}));a.download='ConceptMaxxer-'+rows.length+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+async function replace(rows,cloudRev){
+ if(busy||uploading)return
+ busy=true
+ try{lastKnown='';rebuild(rows);if(cloudRev!==undefined){base=cloudRev;dirty=false}else dirty=true
+ await persist(rows,crypto.randomUUID(),0);log=rows;input.value='';render();feedback('Save loaded.');collision=false;message('')
+ }catch(e){await read();fault(e)}finally{busy=false;kick()}
+}
+$('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let v=JSON.parse(await f.text());if(v.conceptMaxxer!==1||!Array.isArray(v.results))throw Error('Choose a ConceptMaxxer backup.')
+ if(!n||confirm('Load '+v.results.length+' pairs instead of '+n+'? Your current log will download first.')){if(n)download();await replace(v.results)}}catch(e){fault(e)}finally{e.target.value=''}}
+$('sync').onclick=$('backup').onclick=()=>{
+ let opts=[['Export JSON',()=>download()],['Import JSON',()=>$('file').click()]]
+ let desc='Each result saves in this browser. Export a backup before clearing site data.'
+ if(auth){
+ if(auth.currentUser){desc='Signed in as '+auth.currentUser.email+'. '+$('sync').textContent+'.'
+ opts.push(['Retry sync',()=>{collision=false;kick()}],['Sign out',()=>authSDK.signOut(auth)])
+ if(collision)opts.unshift(['Review saves',resolveConflict])
+ }else opts.unshift(['Connect Google',()=>authSDK.signInWithPopup(auth,new authSDK.GoogleAuthProvider()).catch(fault)])
+ }else desc+=' Firebase is not configured or could not load.'
+ dialog('Save & sync',desc,opts)
+}
+const openDB=indexedDB.open('conceptmaxxer.v1',1)
+openDB.onupgradeneeded=()=>openDB.result.createObjectStore('s')
+openDB.onerror=()=>message('Browser storage unavailable. Enable site data to save progress.')
+openDB.onsuccess=async()=>{db=openDB.result;try{await read();connect()}catch(e){fault(e)}}
+const config=window.ConceptMaxxerFirebase||null
+async function connect(){
+ if(!config)return
+ try{
+ let [app,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import('https://www.gstatic.com/firebasejs/13.5.1/firebase-'+x+'.js')))
+ let instance=app.initializeApp(config,'conceptmaxxer');authSDK=A;auth=A.getAuth(instance);fs=F;storeDB=F.getFirestore(instance)
+ A.onAuthStateChanged(auth,user=>{
+ stopWatch?.();cloud=null;remote=undefined;collision=false;statusText('Local save')
+ if(!user){statusText('Connect sync');return}
+ if(owner&&owner!==user.uid){message('This browser has a save for a different account. Use its original login or a separate browser profile.');return}
+ owner=user.uid;cloud=F.doc(storeDB,'conceptMaxxer',owner);statusText('Connecting…')
+ stopWatch=F.onSnapshot(cloud,{includeMetadataChanges:true},s=>{if(s.metadata.hasPendingWrites||s.metadata.fromCache)return;remote=s.data()||{rev:'',n:0};kick()},e=>{statusText('Sync error');fault(e)})
+ })
+ }catch(e){statusText('Local save');fault(e)}
+}
+const chunk=256
+async function pull(ref,h){
+ let blocks=[h.tail||[]],p=h.prev,remain=h.n-blocks[0].length
+ while(p&&remain>0){let snap=await fs.getDocFromServer(fs.doc(ref,'blocks',p));let part=snap.data();if(!part||part.rows.length!==chunk)throw Error('Incomplete cloud save');blocks.push(part.rows);p=part.prev;remain-=chunk}
+ if(remain!==0||p)throw Error('Invalid cloud length')
+ return blocks.reverse().flat()
+}
+async function resolveConflict(){
+ let h=remote,ref=cloud
+ dialog('Two saves found','This device has '+n+' pairs. Firebase has '+h.n+'. Export a backup before choosing. Nothing is merged automatically.',[['Export local',()=>download()],['Use cloud',async()=>{try{let rows=await pull(ref,h);if(h.rev===remote.rev&&confirm('Replace local progress with '+rows.length+' cloud pairs?')){download();await replace(rows,h.rev)}}catch(e){fault(e)}}],['Keep local',async()=>{try{let rows=await pull(ref,h);if(h.rev===remote.rev&&confirm('Replace '+h.n+' cloud pairs with '+n+' local pairs?')){download(rows);base=h.rev;dirty=true;collision=false;message('');kick(true)}}catch(e){fault(e)}}]])
+}
+let timer
+function kick(force=false){clearTimeout(timer);if(cloud&&remote&&!collision){statusText('Syncing…');timer=setTimeout(()=>syncNow(force),250)}}
+async function syncNow(force){
+ if(!cloud||!remote||collision)return
+ if(busy||uploading){kick(force);return}
+ let h=remote,ref=cloud,v=rev
+ uploading=true
+ try{
+ if(h.rev!==base){
+ let rows=await pull(ref,h);if(v!==rev||busy||ref!==cloud||remote.rev!==h.rev){kick();return}
+ let common=rows.slice(0,Math.min(n,rows.length)).every((x,k)=>x===log[k])
+ if((dirty&&(!common||n>rows.length))||input.value){collision=true;statusText('Review saves');message('Cloud progress changed. Open Save & sync to choose a save.');return}
+ uploading=false;await replace(rows,h.rev);return
+ }
+ if(!dirty){statusText('Synced');return}
+ const count=n,token=crypto.randomUUID(),cut=Math.floor(count/chunk)*chunk
+ let prev=h.prev||'',offset=h.n-(h.tail||[]).length
+ if(force||offset>cut||!v||offset&&(!lastKnown||lastKnown!==h.rev)){offset=0;prev=''}
+ const rows=log.slice(offset)
+ for(let k=0;k<cut-offset;k+=chunk){
+ let id=crypto.randomUUID();await fs.setDoc(fs.doc(ref,'blocks',id),{prev,rows:rows.slice(k,k+chunk)});prev=id
+ }
+ let head={n:count,rev:token,prev,tail:rows.slice(cut-offset)}
+ await fs.runTransaction(storeDB,async tx=>{let cur=(await tx.get(ref)).data();if((cur?.rev||'')!==h.rev)throw Error('Progress changed. Retry sync.');tx.set(ref,head)})
+ if(ref!==cloud)return
+ if(remote.rev===h.rev)remote=head
+ base=token;lastKnown=token
+ if(!busy&&v===rev){dirty=false;await persist(log,rev,0,true)}
+ kick()
+ }catch(e){statusText('Saved locally');fault(e)}finally{uploading=false}
+}
+let lastKnown=''
+addEventListener('online',()=>kick())
+</script></body></html>
