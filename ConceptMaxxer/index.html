@@ -16,7 +16,7 @@
 <footer class="row"><button id="help">How it works</button><button id="backup">Save & sync</button></footer>
 <dialog id="modal"><div class="row"><h1 id="title"></h1><button id="close">Close</button></div><div id="body"></div></dialog>
 <input id="file" type="file" accept=".json" hidden>
-</main><script src="./firebase-config.js"></script><script>
+</main><script src="./firebase-config.js?v=2"></script><script>
 'use strict'
 const $=id=>document.getElementById(id), input=$('result'), fmt=n=>n.toLocaleString(), key=x=>x.trim().replace(/\s+/gu,' ').normalize('NFC').toLowerCase()
 const shapes=[
@@ -26,14 +26,41 @@ const shapes=[
 '<path fill="none" stroke="#c2b4ff" stroke-linecap="round" stroke-width="5" d="M5 23h27a8 8 0 1 0-8-8M11 33h39a8 8 0 1 0-8-8M6 43h29a8 8 0 1 1-8 8"/>']
 let items,ids,log=[],n=0,j=0,i=0,level=1,start=0,end=4,rev='',busy=false,ready=false
 function init(){items=['Water','Fire','Earth','Air'].map(name=>({name,c:1}));ids=new Map(items.map((a,k)=>[key(a.name),k]));n=i=j=start=0;level=1;end=4}
-function step(x){
- if(j>=items.length||typeof x!=='string'||x.length>120||x&& !key(x))throw Error('Invalid save entry')
- if(x&&!ids.has(key(x))){ids.set(key(x),items.length);items.push({name:x,c:level+1})}
- n++;if(++i>j){i=0;j++}
- if(j===end&&j<items.length){level++;start=end;end=items.length}
-}
-function rebuild(rows){init();for(const x of rows)step(x)}
 const tri=k=>k*(k+1)/2
+let swaps,seed,slot,recent,prevFirst,legacyUndo=false
+let localSeed=Number(localStorage.getItem('cm-seed'))||crypto.getRandomValues(new Uint32Array(1))[0]||1
+localStorage.setItem('cm-seed',localSeed)
+function random(k){let z=(seed+Math.imul(k+1,0x9e3779b9))|0;z=Math.imul(z^(z>>>16),0x21f0aaad);z=Math.imul(z^(z>>>15),0x735a2d97);return ((z^(z>>>15))>>>0)/4294967296}
+function unpack(k){
+ let a=Math.floor((Math.sqrt(8*k+1)-1)/2),b=k-tri(a)
+ if(random(n*2+1)<.5)[a,b]=[b,a]
+ if(a===prevFirst)[a,b]=[b,a]
+ return [a,b]
+}
+function choose(){
+ let left=tri(end)-n
+ if(!left){i=j=end;return}
+ slot=n+Math.floor(random(2*n)*left)
+ ;[j,i]=unpack(swaps.get(slot)??slot)
+ if(j===prevFirst&&left>1){
+ for(let q=1;q<Math.min(left,12);q++){let t=n+(slot-n+q)%left,[a,b]=unpack(swaps.get(t)??t);if(a!==prevFirst){j=a;i=b;slot=t;break}}
+ }
+}
+function decode(x){return typeof x==='string'&&x.startsWith('\0')?x.slice(x.indexOf('\0',1)+1):x}
+function step(row){
+ let x=decode(row)
+ if(n>=tri(end)||typeof x!=='string'||x.length>120||x&& !key(x))throw Error('Invalid save entry')
+ if(row===x){if(swaps.size)throw Error('Mixed log formats');slot=n;j=Math.floor((Math.sqrt(8*n+1)-1)/2);i=n-tri(j)}
+ else{let stored=Number(row.split('\0')[1]);if(!Number.isInteger(stored)||stored<1||stored>4294967295)throw Error('Invalid shuffle');if(stored!==seed){seed=stored;choose()}}
+ recent[n%30]=[j,i,x];prevFirst=j
+ if(slot!==n)swaps.set(slot,swaps.get(n)??n)
+ swaps.delete(n)
+ if(x&&!ids.has(key(x))){ids.set(key(x),items.length);items.push({name:x,c:level+1})}
+ n++
+ if(n===tri(end)&&end<items.length){level++;start=end;end=items.length;swaps.clear()}
+ choose()
+}
+function rebuild(rows){legacyUndo=false;init();recent=[];prevFirst=-1;seed=localSeed;swaps=new Map;choose();for(const x of rows)step(x)}
 function line(a,b){let el=document.createElement('div');el.className='line';for(const t of [a,b]){let s=document.createElement('span');s.textContent=t;el.append(s)}$('list').append(el)}
 function tile(k){
  let b=document.createElement('button'),a=items[k];b.className='tile';b.style.setProperty('--shade',['#223c59','#482e2c','#1e403a','#342e54'][k%4]);b.title='Copy '+a.name
@@ -51,7 +78,7 @@ function render(){
  $('undo').disabled=!n;$('owned').textContent=fmt(items.length)+' concepts';$('done').textContent=fmt(n)+' pairs logged'
  $('choices').replaceChildren();$('list').replaceChildren()
  if(!n)line('Your first 10 pairs use the four starters.','')
- for(let k=n-1;k>=Math.max(0,n-30);k--){let a=Math.floor((Math.sqrt(8*k+1)-1)/2);line(items[a].name+' + '+items[k-tri(a)].name,log[k]||'No result')}
+ for(let k=n-1;k>=Math.max(0,n-30);k--){let [a,b,x]=recent[k%30];line(items[a].name+' + '+items[b].name,x||'No result')}
  if(over)feedback('Every possible pair from your items is logged.')
 }
 function suggest(){
@@ -67,7 +94,7 @@ input.onkeydown=e=>{if(e.repeat&&e.key==='Enter'){e.preventDefault();return}
  if(e.ctrlKey&&e.key.toLowerCase()==='z'&&!input.value){e.preventDefault();record(null)}}
 function dialog(title,txt,buttons=[]){$('title').textContent=title;$('body').replaceChildren();let p=document.createElement('p');p.textContent=txt;$('body').append(p);for(const [label,fn] of buttons){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('modal').close();fn()};$('body').append(b)}$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
-$('help').onclick=()=>dialog('How it works','Keep Concepts open beside this window. Combine the two items there, then enter the result here. Enter saves and advances. Tab completes a suggestion. Ctrl + Enter records no result. Ctrl + Z with an empty field undoes the last pair. Each pair appears once, including self-pairs. A result is one level above its higher ingredient. Known items keep their lowest level. This companion never accesses your game account.')
+$('help').onclick=()=>dialog('How it works','Keep Concepts open beside this window. Combine the two items there, then enter the result here. Enter saves and advances. Tab completes a suggestion. Ctrl + Enter records no result. Ctrl + Z with an empty field undoes the last pair. Pairs are shuffled within each tier. Each appears once, including self-pairs. A result is one level above its higher ingredient. Known items keep their lowest level. This companion never accesses your game account.')
 </script>
 <script>
 let db,base='',owner='',cloud=null,remote,stopWatch,auth,authSDK,fs,storeDB,uploading=false,dirty=false,collision=false
@@ -92,11 +119,11 @@ function persist(rows,version,from,metaOnly=false){
 async function record(raw){
  if(busy||!ready||raw===null&&!n||raw!==null&&j>=items.length)return
  busy=true;let prev=level,old=n,undo=raw===null,x=undo?log.pop():raw.trim().replace(/\s+/gu,' '),was=dirty
- if(!undo){if(ids.has(key(x)))x=items[ids.get(key(x))].name;log.push(x)}
+ if(!undo){if(ids.has(key(x)))x=items[ids.get(key(x))].name;log.push(legacyUndo?x:'\0'+seed+'\0'+x);legacyUndo=false}
  try{
  dirty=true;await persist(log,crypto.randomUUID(),Math.min(n,log.length))
- if(undo){lastKnown='';rebuild(log)}else step(x)
- input.value=undo?x:'';feedback(undo?'Undone. Correct the result below.':prev!==level?'Tier complete. Now mixing complexity '+level+'.':(x||'No result')+' saved · '+fmt(old+1)+' total')
+ if(undo){localSeed=seed;localStorage.setItem("cm-seed",seed);lastKnown='';rebuild(log);if(x===decode(x)){legacyUndo=true;j=Math.floor((Math.sqrt(8*n+1)-1)/2);i=n-tri(j)}}else step(log[n])
+ input.value=undo?decode(x):'';feedback(undo?'Undone. Correct the result below.':prev!==level?'Tier complete. Now mixing complexity '+level+'.':(x||'No result')+' saved · '+fmt(old+1)+' total')
  render();input.focus({preventScroll:true});if(undo)input.select()
  }catch(e){dirty=was;await read();fault(e)}finally{busy=false;kick()}
 }
