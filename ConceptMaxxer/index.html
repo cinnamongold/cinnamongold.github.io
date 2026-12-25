@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101217"><title>ConceptMaxxer</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f7f8fc;background:radial-gradient(ellipse at top,#1b2131,transparent 520px),#0e1015;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color-scheme:dark;min-height:100vh}main{margin:auto;width:min(94%,616px);padding:clamp(14px,4vh,42px) 5px 32px}header,.row,.pair,.entry,.line{display:flex;align-items:center;gap:10px}header,.row,.line{justify-content:space-between}header{margin-bottom:26px}strong{font-size:19px;letter-spacing:-.8px}strong b{color:#94edce}svg{vertical-align:middle}button,input,a{font:inherit;color:inherit}button,a{cursor:pointer;border:0;background:none;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:550;text-decoration:none}button:disabled{opacity:.42;cursor:default}button:hover:enabled,a:hover{background:#ffffff12}button:focus-visible,a:focus-visible{outline:2px solid #9ceccc}small,.muted,footer{font-size:13px;color:#a9b1c5}#sync{color:#a8edd8;background:#1d3232;font-size:12px;max-width:44%;overflow-wrap:anywhere}section,dialog{border-radius:22px;background:#191d26;border:1px solid #303644;box-shadow:0 14px 38px #0002;padding:clamp(14px,4vw,24px)}h1{font-size:21px;margin:0;letter-spacing:-.6px}progress{appearance:none;border:0;width:100%;height:6px;border-radius:6px;overflow:hidden;margin:14px 0 18px;background:#323746}progress::-webkit-progress-bar{background:#323746}progress::-webkit-progress-value{background:#95f0ce;border-radius:6px}progress::-moz-progress-bar{background:#95f0ce}#count{color:#c4cfde;font-variant-numeric:tabular-nums}.pair{gap:6px;justify-content:center}.tile{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(165deg,var(--shade),#212633);border:1px solid #ffffff10;border-radius:16px;padding:20px 6px 16px;overflow-wrap:anywhere;font-size:clamp(18px,4.5vw,24px);font-weight:650;letter-spacing:-.6px}.tile span{max-width:100%}.tile svg{height:60px;width:60px}.tile small{font:12px system-ui;letter-spacing:0;color:#b2bcd2}.plus{font-size:24px;color:#98a2b9}.entry{background:#10141c;border:1px solid #535c71;border-radius:14px;padding:5px;gap:4px}.entry:focus-within{border-color:#8dedcb;box-shadow:0 0 0 3px #8dedcb10}input{width:100%;min-width:0;background:none;border:0;outline:0;padding:10px;font-size:17px}input::placeholder{color:#98a2b6}.primary,button.primary:hover:enabled{background:#99f0cd;color:#0c2820;font-weight:700;white-space:nowrap;padding:12px 17px}.primary:hover:enabled{filter:brightness(1.08)}#feedback{margin:14px 0 8px;min-height:19px;display:block;overflow-wrap:anywhere}#choices{display:flex;gap:6px;overflow:auto}#choices button{background:#2d3647;white-space:nowrap;margin-top:8px}.actions{margin-top:6px;color:#b6c1d6}.actions button{font-size:13px}.actions button:first-child{padding-left:3px}.actions button:last-child{padding-right:3px}#stats{margin:18px 2px;font-size:14px;color:#c4cbd9}details{border-top:1px solid #303643;margin-top:12px}summary{padding:14px 2px;cursor:pointer;font-weight:600}.line{padding:9px 2px;border-top:1px solid #ffffff0c;font-size:14px;overflow-wrap:anywhere}.line span:last-child{color:#a7ebd6;text-align:right}footer{margin-top:10px;flex-wrap:wrap}footer a{color:#9de7d0}dialog{width:min(94%,450px);color:white}dialog::backdrop{background:#050710c9}dialog input{display:block;background:#10141c;border:1px solid #535c71;border-radius:10px;margin:8px 0}dialog input:focus{border-color:#99f0cd}dialog p{color:#bcc6d9;overflow-wrap:anywhere}dialog button{background:#30394a;margin:3px}#notice{color:#ffd399;overflow-wrap:anywhere}#notice:empty{display:none}#list{max-height:44vh;overflow:auto}#cmp{white-space:nowrap} @media(max-width:410px),(max-height:660px){header{margin-bottom:12px}strong{font-size:17px}.tile{padding:12px 4px}.tile svg{width:44px;height:44px}progress{margin:10px 0}.actions button{font-size:12px;padding:8px 4px}.primary{padding:12px}#stats{margin:12px 0}h1{font-size:18px}}
+.authbox{display:grid;gap:9px}.authbox label{font-size:13px;font-weight:600;color:#c4cbd9}.authbox input,.authbox select{margin:5px 0 0;width:100%;font:16px system-ui;border:1px solid #535c71;border-radius:10px;background:#10141c;color:white;padding:11px}.authbox button{padding:12px;margin:0}.authbox .flat{background:none;padding:5px;color:#bccce1}.authbox [role=status]{font-size:14px;color:#ffd499}.authbox [role=status]:empty{display:none}dialog{max-height:94dvh;overflow:auto}.authbox button:focus-visible{outline:2px solid #95eaca}
 </style></head>
 <body><main><header><strong><svg width="27" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 9 14 2 26 9 14 16Z" fill="#a1f2d5"/><path d="m2 15 12 7 12-7M2 20l12 7 12-7" fill="none" stroke="#8da3ff" stroke-width="2.3"/></svg> Concept<b>Maxxer</b></strong><button id="sync">Local save</button></header>
 <p id="notice" role="alert"></p>
@@ -144,30 +145,167 @@ $('sync').onclick=$('backup').onclick=()=>{
  let opts=[['Export JSON',()=>download()],['Import JSON',()=>$('file').click()]]
  let desc='Each result saves in this browser. Export a backup before clearing site data.'
  if(auth){
- if(auth.currentUser){desc='Signed in as '+auth.currentUser.email+'. '+$('sync').textContent+'.'
+ if(auth.currentUser){desc='Signed in as '+accountName(auth.currentUser)+'. '+$('sync').textContent+'.'
  opts.push(['Retry sync',()=>{collision=false;kick()}],['Sign out',()=>authSDK.signOut(auth)])
+ if(!alias(auth.currentUser)&&owner===auth.currentUser.uid){
+ opts.unshift(['Add passkey',()=>addLogin('passkey')],['Linked logins',manage])
+ if(auth.currentUser.email.endsWith(suffix)&&!mainKey(auth.currentUser))opts.push(['Replace password with passkey',replacePassword])
+ if(!auth.currentUser.email.endsWith(suffix)||mainKey(auth.currentUser))opts.unshift(['Add username',()=>addLogin('username')])
+ }else if(alias(auth.currentUser))desc+=' To manage logins, use your original sign-in.'
  if(collision)opts.unshift(['Review saves',resolveConflict])
  }else opts.unshift(['Sign in',login])
  }else desc+=' Firebase is not configured or could not load.'
  dialog('Save & sync',desc,opts)
 }
-function login(){
- if(window.cmGoogle){authSDK.signInWithPopup(auth,new authSDK.GoogleAuthProvider()).catch(fault);return}
- dialog('Sync your progress','Use the same login on your phone and computer.')
- const form=document.createElement('form')
- form.innerHTML='<input type="email" name="email" placeholder="Email address" aria-label="Email address" autocomplete="username" required><input type="password" name="pw" placeholder="Password" aria-label="Password" autocomplete="current-password" minlength="6" required><p role="status"></p><button class="primary">Sign in</button><button value="new">Create account</button><button type="button">Reset password</button>'
- $('body').append(form)
- const note=form.querySelector('p'),mail=form.elements.email,pw=form.elements.pw
- mail.focus()
- form.onsubmit=async e=>{e.preventDefault()
- let action=e.submitter?.value==='new'?authSDK.createUserWithEmailAndPassword:authSDK.signInWithEmailAndPassword
- if(note.dataset.wait)return
- note.dataset.wait='1';note.textContent='Connecting…'
- try{await action(auth,mail.value.trim(),pw.value);pw.value='';$('modal').close();message('')}
- catch(err){note.textContent=err.code==='auth/invalid-credential'?'Check the email and password, or create an account.':err.message}
- finally{delete note.dataset.wait}}
- form.lastChild.onclick=async()=>{if(!mail.reportValidity())return
- try{await authSDK.sendPasswordResetEmail(auth,mail.value.trim());note.textContent='If an account exists, check your email.'}catch(e){note.textContent=e.message}}
+let appSDK
+const suffix='@users.conceptmaxxer.invalid',pkSuffix='@keys.conceptmaxxer.invalid'
+const alias=u=>/^cm-link:[A-Za-z0-9_-]{20,128}$/.test(u.displayName||'')?u.displayName.slice(8):null
+const accountName=u=>u.email.endsWith(pkSuffix)?'Linked passkey':u.email.endsWith(suffix)?u.email.split('@')[0]:u.email
+const mainKey=u=>u.displayName==='cm-passkey'
+const randomBytes=()=>crypto.getRandomValues(new Uint8Array(32))
+const encoder=new TextEncoder()
+const prfInput=encoder.encode('conceptmaxxer.firebaseapp.com/login/v1')
+const unsupported='Use a passkey provider that supports PRF, or choose a password.'
+function username(s){
+ const name=s.trim().toLowerCase()
+ if(!/^[a-z0-9_][a-z0-9_-]{2,29}$/.test(name))throw Error('Use 3–30 letters, numbers, underscores or hyphens. Start with a letter, number or underscore.')
+ return name
+}
+function loginError(e){
+ if(e.name==='NotAllowedError'||e.name==='AbortError')return 'Passkey canceled or unavailable. Try another device or method.'
+ return ({'auth/invalid-credential':'Check your login or try another method.','auth/email-already-in-use':'Username already taken. Choose another.','auth/too-many-requests':'Too many attempts. Try again later.','auth/wrong-password':'Check your password.'})[e.code]||e.message
+}
+// A discoverable credential unlocks a dedicated Firebase secret on PRF-capable authenticators.
+// The user handle stores only a public identifier. It never contains a password or PRF result.
+async function keyLogin(create,linked=false){
+ if(!window.PublicKeyCredential||!navigator.credentials)throw Error(unsupported)
+ const extensions={prf:{eval:{first:prfInput}}}
+ let handle,credential
+ if(create){
+  handle='cm1:'+(linked?'k'+crypto.randomUUID():'u'+username(create)+':'+crypto.randomUUID().slice(0,12))
+  const registered=await navigator.credentials.create({publicKey:{
+   rp:{name:'ConceptMaxxer',id:location.hostname},user:{id:encoder.encode(handle),name:create,displayName:create},
+   challenge:randomBytes(),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+   authenticatorSelection:{residentKey:'required',requireResidentKey:true,userVerification:'required'},extensions,timeout:90000
+  }})
+  if(registered.getClientExtensionResults().prf?.enabled===false)throw Error(unsupported)
+  credential=await navigator.credentials.get({publicKey:{challenge:randomBytes(),userVerification:'required',extensions,timeout:90000,allowCredentials:[{type:'public-key',id:registered.rawId}]}})
+ }else{
+  credential=await navigator.credentials.get({publicKey:{challenge:randomBytes(),userVerification:'required',extensions,timeout:90000}})
+  handle=new TextDecoder().decode(credential.response.userHandle||new ArrayBuffer(0))
+ }
+ if(!/^cm1:(u[a-z0-9_-]{3,30}(:[a-f0-9-]{12})?|k[a-f0-9-]{36})$/.test(handle))throw Error('Select a ConceptMaxxer passkey.')
+ const first=credential.getClientExtensionResults().prf?.results?.first
+ if(!first||first.byteLength!==32)throw Error(unsupported)
+ const address=handle.slice(5).split(':')[0]+(handle[4]==='k'?pkSuffix:suffix)
+ const material=await crypto.subtle.importKey('raw',first,'HKDF',false,['deriveBits'])
+ const derived=await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:prfInput,info:encoder.encode(address)},material,256)
+ return [address,btoa(String.fromCharCode(...new Uint8Array(derived)))]
+}
+function controls(title,desc,html){
+ dialog(title,desc)
+ const f=document.createElement('form')
+ f.className='authbox';f.innerHTML=html+'<div role="status" aria-live="polite"></div>'
+ $('body').append(f)
+ f.run=async task=>{
+ if(f.dataset.wait)return
+ f.dataset.wait='1';const info=f.querySelector('[role=status]')
+ info.textContent='Connecting…'
+ const buttons=[...f.querySelectorAll('button')]
+ buttons.forEach(b=>b.disabled=true)
+ try{await task()}catch(e){info.textContent=loginError(e)}
+ finally{delete f.dataset.wait;buttons.forEach(b=>b.disabled=false)}
+ }
+ return f
+}
+function finish(f,txt=''){
+ f.reset();if(f.isConnected)$('modal').close()
+ message(txt);input.focus()
+}
+const userField='<label>Username<input name="handle" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="30" placeholder="Your username"></label>'
+const passwordField='<label>Password<input type="password" name="pw" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>'
+function login(mode='login'){
+ const creating=mode==='new',legacy=mode==='legacy'
+ const f=controls(creating?'Create account':legacy?'Original email login':'Sign in',
+ creating?'Choose a password, a passkey, or both. Keep a backup. Username accounts have no email reset.':legacy?'Use your original login, then add a username under Save & sync.':'Continue your saved combinations on any device.',
+ (legacy?'<label>Email<input name="handle" type="email" autocomplete="username" required></label>':userField)+
+ (creating?'<label>Sign in with<select name="method"><option value="password">Password</option><option value="key">Passkey only</option><option value="both">Password or passkey</option></select></label>'+passwordField+'<small hidden id="keyTip">Confirm twice if prompted. Losing your only passkey can lock you out.</small>':'<label>Password<input type="password" name="pw" required autocomplete="current-password"></label>')+
+ '<button class="primary">'+(creating?'Create account':'Sign in')+'</button>'+
+ (!creating&&!legacy?'<button type="button" id="usekey">Use a passkey</button><button type="button" class="flat" id="signup">Create account</button><button type="button" class="flat" id="legacy">Use existing email</button>':'<button type="button" class="flat" id="back">Back to sign in</button>')+
+ (legacy?'<button type="button" class="flat" id="resetpw">Reset password</button>':''))
+ const h=f.elements.handle,p=f.elements.pw,m=f.elements.method
+ if(creating)m.onchange=()=>{p.disabled=p.parentNode.hidden=m.value==='key';$('keyTip').hidden=m.value==='password';$('keyTip').textContent=m.value==='both'?'Either sign-in works. Confirm the passkey twice if prompted.':'Confirm twice if prompted. Losing your only passkey can lock you out.'}
+ if(!creating&&!legacy){
+ $('usekey').onclick=()=>f.run(async()=>{const pair=await keyLogin();await authSDK.signInWithEmailAndPassword(auth,...pair);finish(f)})
+ $('signup').onclick=()=>login('new');$('legacy').onclick=()=>login('legacy')
+ }else $('back').onclick=()=>login()
+ if(legacy)$('resetpw').onclick=()=>f.run(async()=>{if(!h.reportValidity())throw Error('Enter your email.')
+ await authSDK.sendPasswordResetEmail(auth,h.value.trim());f.querySelector('[role=status]').textContent='Check your inbox if the address is registered.'})
+ f.onsubmit=e=>{e.preventDefault();f.run(async()=>{
+ let name=legacy?h.value.trim():username(h.value),address=legacy?name:name+suffix
+ if(!creating){await authSDK.signInWithEmailAndPassword(auth,address,p.value);finish(f);return}
+ if(m.value==='key'){
+ const pair=await keyLogin(name)
+ const {user}=await authSDK.createUserWithEmailAndPassword(auth,...pair)
+ await authSDK.updateProfile(user,{displayName:'cm-passkey'})
+ }else{
+ const {user}=await authSDK.createUserWithEmailAndPassword(auth,address,p.value)
+ if(m.value==='both'){
+ try{await grant(user,'passkey',await keyLogin(name,true))}
+ catch(e){finish(f,'Password account created. Passkey not linked. '+loginError(e)+' Retry under Save & sync.');return}
+ }
+ }
+ finish(f)
+ })}
+ h.focus()
+}
+async function grant(user,kind,pair){
+ if(auth.currentUser?.uid!==user.uid||alias(user))throw Error('Sign in with your primary method first.')
+ const app=appSDK.initializeApp(config,'link-'+crypto.randomUUID())
+ const aux=authSDK.initializeAuth(app,{persistence:authSDK.inMemoryPersistence})
+ let other
+ try{
+ other=(await authSDK.createUserWithEmailAndPassword(aux,...pair)).user
+ await authSDK.updateProfile(other,{displayName:'cm-link:'+user.uid})
+ await fs.setDoc(fs.doc(storeDB,'conceptMaxxer',user.uid,'signins',other.uid),{kind,created:fs.serverTimestamp()})
+ }catch(e){if(other)await authSDK.deleteUser(other).catch(()=>{});throw e}
+ finally{await appSDK.deleteApp(app)}
+}
+function addLogin(kind){
+ const user=auth.currentUser,pass=kind==='passkey'
+ const f=controls(pass?'Add a passkey':'Add username login','Confirm your primary sign-in to connect another login to this save.',
+ (mainKey(user)?'':'<label>Current password<input type="password" name="current" autocomplete="current-password" required></label>')+
+ (pass?'':userField+passwordField)+'<button class="primary">Confirm & link</button>')
+ f.onsubmit=e=>{e.preventDefault();f.run(async()=>{
+ const name=pass?accountName(user):username(f.elements.handle.value)
+ let pair=mainKey(user)?await keyLogin():[user.email,f.elements.current.value]
+ await authSDK.reauthenticateWithCredential(user,authSDK.EmailAuthProvider.credential(...pair))
+ const next=pass?await keyLogin(user.email.endsWith(suffix)?name:'ConceptMaxxer',true):[name+suffix,f.elements.pw.value]
+ await grant(user,kind,next)
+ finish(f,pass?'Passkey linked. You can use either login.':'Username linked. Your original login still works.')
+ })}
+}
+function replacePassword(){
+ const user=auth.currentUser
+ const f=controls('Replace password','Your password will stop working. Other linked logins will still work. Keep a synced passkey or backup before replacing your password.','<label>Current password<input type="password" required autocomplete="current-password" name="current"></label><button class="primary">Replace password</button>')
+ f.onsubmit=e=>{e.preventDefault();f.run(async()=>{
+ await authSDK.reauthenticateWithCredential(user,authSDK.EmailAuthProvider.credential(user.email,f.elements.current.value))
+ const [address,secret]=await keyLogin(accountName(user))
+ if(user.email!==address||auth.currentUser?.uid!==user.uid)throw Error('Account changed. Please try again.')
+ await authSDK.updatePassword(user,secret)
+ await authSDK.updateProfile(user,{displayName:'cm-passkey'})
+ finish(f,'Your new passkey replaces the password.')
+ })}
+}
+async function manage(){
+ const user=auth.currentUser
+ try{
+ const links=await fs.getDocs(fs.collection(storeDB,'conceptMaxxer',user.uid,'signins'))
+ let options=links.docs.map(d=>['Revoke '+d.data().kind+' · '+d.data().created.toDate().toLocaleString(),async()=>{
+ if(confirm('Remove this login’s access to your cloud save? Your primary login will still work.'))try{await fs.deleteDoc(d.ref);message('Login disconnected. You can remove its passkey from your device settings.')}catch(e){fault(e)}
+ }])
+ dialog('Linked logins',options.length?'Select a login to remove its access. This keeps local copies on your devices.':'No extra logins linked.',options)
+ }catch(e){fault(e)}
 }
 $('sync').onclick=()=>auth&&!auth.currentUser?login():$('backup').click()
 const openDB=indexedDB.open('conceptmaxxer.v1',1)
@@ -179,12 +317,12 @@ async function connect(){
  if(!config)return
  try{
  let [app,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+x+'.js')))
- let instance=app.initializeApp(config,'conceptmaxxer');authSDK=A;auth=A.getAuth(instance);fs=F;storeDB=F.getFirestore(instance)
+ appSDK=app;let instance=app.initializeApp(config,'conceptmaxxer');authSDK=A;auth=A.getAuth(instance);fs=F;storeDB=F.getFirestore(instance)
  A.onAuthStateChanged(auth,user=>{
  stopWatch?.();cloud=null;remote=undefined;collision=false;statusText('Local save')
  if(!user){statusText('Connect sync');return}
- if(owner&&owner!==user.uid){message('This browser has a save for a different account. Use its original login or a separate browser profile.');return}
- owner=user.uid;cloud=F.doc(storeDB,'conceptMaxxer',owner);statusText('Connecting…')
+ const root=alias(user)||user.uid; if(owner&&owner!==root){message('This browser has a save for a different account. Use its original login or a separate browser profile.');return}
+ owner=root;cloud=F.doc(storeDB,'conceptMaxxer',owner);statusText('Connecting…')
  stopWatch=F.onSnapshot(cloud,{includeMetadataChanges:true},s=>{if(s.metadata.hasPendingWrites||s.metadata.fromCache)return;remote=s.data()||{rev:'',n:0};kick()},e=>{statusText('Sync error');fault(e)})
  })
  }catch(e){statusText('Local save');fault(e)}
