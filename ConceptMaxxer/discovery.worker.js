@@ -485,7 +485,7 @@ function handle(data,snapshot,encoder=encode){
  if(cold||rows.length&&engine.restored!==engine.count)engine.fit(cold)
  if(initial||names.length||rows.length)engine.cluster()
  engine.feedback(votes,ratings)
- return engine.rank({...data,draw:Math.random})
+ return engine.rank({...data,draw:rng((data.pickSeed>>>0)||1)})
 }
 
 // Optional caches live outside the sync database. A failed cache must never

@@ -7,8 +7,8 @@ const worker=code('discovery.worker.js')
 const programs=html=>[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1])
 const [source,back]=programs(code('index.html'))
 new vm.Script(back)
-function env(src){
- const nodes=new Map,storage=new Map
+function env(src,storage=new Map,session=new Map){
+ const nodes=new Map
  class Element{
   constructor(){this.dataset={};this.style={setProperty(){}};this.classList={add(){},remove(){},toggle(){}};this.children=[];this.value='';this.elements={mode:{value:'strict'}}}
   addEventListener(){}append(...v){this.children.push(...v)}replaceChildren(...v){this.children=v}setAttribute(){}querySelector(){return new Element()}showModal(){this.open=true}close(){this.open=false}focus(){}select(){}
@@ -21,7 +21,7 @@ function env(src){
   terminate(){this.closed=true}
  }
  const doc={getElementById(k){if(!nodes.has(k))nodes.set(k,new Element());return nodes.get(k)},querySelector:()=>null,querySelectorAll:()=>[],head:new Element(),createElement:()=>new Element()}
- const context=vm.createContext({console,crypto,URL,location:{href:'http://localhost/'},assert,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},document:doc,navigator:{},window:{},setTimeout,clearTimeout,Worker:MockWorker,TextEncoder,Buffer,addEventListener(){},indexedDB:{open(){return {}}}})
+ const context=vm.createContext({console,crypto,URL,location:{href:'http://localhost/'},assert,localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},sessionStorage:{getItem:k=>session.get(k)??null,setItem:(k,v)=>session.set(k,String(v)),removeItem:k=>session.delete(k)},document:doc,navigator:{},window:{},setTimeout,clearTimeout,Worker:MockWorker,TextEncoder,Buffer,addEventListener(){},indexedDB:{open(){return {}}}})
  const run=s=>vm.runInContext(s,context)
  run(src)
  return {run,context}
@@ -90,12 +90,12 @@ if(require.main===module)(async()=>{
  `)
  console.log('PASS every one of 4,950 unordered pairs exactly once, switching modes, undo, replay, focus and chaining')
  run(`mode='free';chain=false;focusKey='';rebuild([]);const counts=new Int32Array(10)
- for(let q=0;q<25000;q++){choose();counts[pairID(j,i)]++}
+ for(let q=0;q<25000;q++){seed=q+1;choose();counts[pairID(j,i)]++}
  assert(counts.every(k=>Math.abs(k-2500)<350))
  log=[];put(0,1,'New');put(4,1,'Next');put(5,2,'Third')
  mode='adaptive';let low=0,high=0
  for(let q=0;q<5000;q++){
-  bias=0;choose();low+=Math.max(items[j].c,items[i].c)
+  seed=q+1;bias=0;choose();low+=Math.max(items[j].c,items[i].c)
   bias=100;choose();high+=Math.max(items[j].c,items[i].c)
  }
  assert(high<low*.65)

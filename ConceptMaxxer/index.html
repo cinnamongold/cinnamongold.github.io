@@ -237,6 +237,67 @@ let bias=setting('cm-bias',30),variety=setting('cm-variety',80)
 let flexible=false, corrected=false, tier=null, network=null, pending=null, serial=0, workerRows=0,workerItems=0
 let failure='',reason='', trainingCount=0
 let historyData=new Int32Array(3*256), dependents=[]
+// A stable, semantic history identity survives sync metadata changes and
+// equivalent legacy/explicit encodings. Update it as rows are replayed.
+const pickKey='cm-current-pair-v1'
+let historyA=2166136261,historyB=0x9e3779b9,choiceSeed=1,choiceCursor=0
+function hashHistory(v){
+ historyA=Math.imul(historyA^v,16777619)
+ historyB=Math.imul(historyB+v,0x85ebca6b)^historyB>>>13
+}
+function extendHistory(a,b,result){
+ hashHistory(Math.min(a,b));hashHistory(Math.max(a,b))
+ const name=key(result)
+ hashHistory(name.length)
+ for(const c of name)hashHistory(c.codePointAt(0))
+}
+function historyKey(){return n+':'+(historyA>>>0)+':'+(historyB>>>0)}
+function startChoice(){
+ choiceSeed=(seed^historyA^Math.imul(historyB,0x9e3779b1))>>>0||1;choiceCursor=0
+}
+function pickRandom(){return random(choiceCursor++,choiceSeed)}
+function readPin(storage){
+ try{return JSON.parse(storage.getItem(pickKey)||'null')}catch{return null}
+}
+function pickStamp(){
+ // Rating state may change while a displayed pair remains pinned.
+ let h=2166136261
+ for(const s of [localStorage.getItem(tasteKey)||'',localStorage.getItem(starKey)||'']){
+  for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619)
+  h=Math.imul(h^s.length,16777619)
+ }
+ return h>>>0
+}
+function rememberPick(){
+ if(pending||!available(j,i))return
+ try{
+  const pin={history:historyKey(),a:j,b:i,names:[key(items[j].name),key(items[i].name)],
+   corrected,legacyUndo,reason:reason||failure,
+   learned:appliedTaste===tasteRevision?learned:null,stamp:pickStamp()}
+  const value=JSON.stringify(pin)
+  try{if(typeof sessionStorage!=='undefined'&&sessionStorage.getItem(pickKey)!==value)sessionStorage.setItem(pickKey,value)}catch{}
+  if(localStorage.getItem(pickKey)!==value)localStorage.setItem(pickKey,value)
+ }catch{} // Storage restrictions must never prevent a valid selection.
+}
+function resumePick(){
+ // Prefer the pair displayed in this tab. A new tab can reuse the last
+ // displayed pair on this device. Never reuse a consumed or stale pair.
+ const pins=[typeof sessionStorage==='undefined'?null:readPin(sessionStorage),readPin(localStorage)]
+ for(const pin of pins){
+  if(!pin||pin.history!==historyKey()||!available(pin.a,pin.b)||
+   key(items[pin.a].name)!==pin.names?.[0]||key(items[pin.b].name)!==pin.names?.[1])continue
+  place(pin.a,pin.b);corrected=pin.corrected===true;legacyUndo=corrected&&pin.legacyUndo===true&&!flexible
+  reason=typeof pin.reason==='string'?pin.reason:'Saved suggestion'
+  try{
+   if(pin.learned&&pin.stamp===pickStamp()){
+    learned=Object.fromEntries(sliders.filter(k=>Number.isFinite(pin.learned[k])).map(k=>[k,Math.max(-100,Math.min(100,pin.learned[k]))]))
+    appliedTaste=tasteRevision
+   }
+  }catch{}
+  return true
+ }
+ return false
+}
 const pairID=(a,b)=>tri(Math.max(a,b))+Math.min(a,b)
 function available(a,b){
  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>=items.length||b>=items.length)return false
@@ -257,6 +318,7 @@ function stopBrain(){
 }
 function resetPicker(len){
  stopBrain();learned={};appliedTaste=-1;flexible=corrected=false;tier=null;reason=failure=''
+ historyA=2166136261;historyB=0x9e3779b9
  dependents=[];historyData=new Int32Array(3*Math.max(256,len+16))
 }
 function lowerComplexity(id,c){
@@ -322,16 +384,16 @@ function step(row,replay=false){
   tested.push(0);recipes.push([])
  }
  const out=x?ids.get(resultKey):undefined
- addExploration(j,i,out);indexPair(j,i,out);n++
+ extendHistory(j,i,x);addExploration(j,i,out);indexPair(j,i,out);n++
  if(!flexible&&n===tri(end)&&end<items.length){level++;start=end;end=items.length;swaps.clear();positions.clear()}
  if(!replay)choose()
 }
-function rebuild(rows){
+function rebuild(rows,resume=false,defer=false){
  const oldHeat=items?.[heatSelected]?.name,oldGene=items?.[geneSelected]?.name
  resetPicker(rows.length);legacyUndo=false;init();recent=[];prevFirst=-1;seed=localSeed;swaps=new Map;positions=new Map
  for(const x of rows)step(x,true)
  heatSelected=oldHeat?ids.get(key(oldHeat))??-1:-1;geneSelected=oldGene?ids.get(key(oldGene))??-1:-1
- choose()
+ if(!defer)choose(resume)
 }
 function encodedResult(x){
  if(!available(j,i))throw Error('That pair is no longer available. Refresh before continuing.')
@@ -397,10 +459,10 @@ function pickStrict(){
  // Rejection sampling is cheap at the start of a tier. At its tail use
  // per-item counts to locate an unused partner without a quadratic scan.
  for(let r=0;r<18;r++){
-  const [a,b]=unpack(tri(t.lo)+Math.floor(Math.random()*t.total))
+  const [a,b]=unpack(tri(t.lo)+Math.floor(pickRandom()*t.total))
   if(available(t.sorted[a],t.sorted[b]))return [t.sorted[a],t.sorted[b]]
  }
- const first=Math.floor(Math.random()*t.hi)
+ const first=Math.floor(pickRandom()*t.hi)
  for(let z=0;z<t.hi;z++){
   const a=t.sorted[(first+z)%t.hi]
   if(t.left[a]>0)return partners(a,1)[0]
@@ -408,13 +470,13 @@ function pickStrict(){
  throw Error('Inconsistent tier index')
 }
 function partners(k,limit){
- const size=items.length,offset=Math.floor(Math.random()*size),sample=[]
+ const size=items.length,offset=Math.floor(pickRandom()*size),sample=[]
  let count=0
  for(let z=0;z<size;z++){
   const other=(offset+z)%size
   if(!pairAllowed(k,other))continue
   count++
-  const pos=count<=limit?count-1:Math.floor(Math.random()*count)
+  const pos=count<=limit?count-1:Math.floor(pickRandom()*count)
   if(pos<limit)sample[pos]=[k,other]
  }
  return sample
@@ -423,7 +485,7 @@ function samplePairs(limit){
  // Partial Fisher–Yates over the unconsumed suffix, without editing it.
  const remap=new Map(),list=[],size=tri(items.length)-n
  for(let z=0;z<Math.min(size,limit);z++){
-  const p=z+Math.floor(Math.random()*(size-z)),v=n+(remap.get(p)??p)
+  const p=z+Math.floor(pickRandom()*(size-z)),v=n+(remap.get(p)??p)
   remap.set(p,remap.get(z)??z);list.push(unpack(swaps.get(v)??v))
  }
  return list
@@ -433,15 +495,17 @@ function adaptivePick(pairs){
  let total=0,best=pairs[0]
  for(const pair of pairs){
   const w=Math.pow(Math.max(items[pair[0]].c,items[pair[1]].c),-bias/25)
-  total+=w;if(Math.random()*total<w)best=pair
+  total+=w;if(pickRandom()*total<w)best=pair
  }
  return best
 }
-function choose(){
+function choose(resume=false){
  corrected=legacyUndo=false;invalidatePick();reason=''
+ startChoice()
  if(n===tri(items.length)){j=i=items.length;return}
+ if(mode==='strict'&&flexible)level=strictFrontier().level
+ if(resume&&resumePick())return
  if(mode==='strict'&&!flexible){chooseLegacy();return}
- if(mode==='strict')level=strictFrontier().level
  const [a,b,x]=n?recent[(n-1)%30]:[],last=chain&&x?ids.get(key(x)):undefined
  const focus=ids.get(focusKey),pin=eligibleRemaining(focus)?focus:eligibleRemaining(last)?last:undefined
  let pairs
@@ -459,7 +523,7 @@ function choose(){
  place(...adaptivePick(pairs))
 }
 
-const workerURL=new URL('./discovery.worker.js?v=4',location.href)
+const workerURL=new URL('./discovery.worker.js?v=5',location.href)
 const reloadId=new URL(location.href).searchParams.get('fresh')
 if(reloadId)workerURL.searchParams.set('fresh',reloadId)
 // Feedback belongs to this device, independent of save revisions. Validate
@@ -528,7 +592,7 @@ function addVotes(row,right,label){
 }
 function resetTaste(){
  votes.clear();liked.clear();learned={};tasteRevision++;appliedTaste=tasteRevision
- saveTaste();renderRecent();updateControls()
+ saveTaste();rememberPick();renderRecent();updateControls()
  // An in-flight pick stays visible. Its old preference estimates are ignored.
 }
 $('resetTaste').onclick=()=>{
@@ -571,7 +635,7 @@ function askBrain(candidates){
   const pairs=candidates.map(([a,b])=>[a,b,Math.max(items[a].c,items[b].c)])
   const options={bias,variety,weirdness,exploration,auto:autoTune,pretrained,upgrade,locks:{}}
   if(autoTune)for(const id of Object.keys(locks)){options[id]=locks[id];options.locks[id]=true}
-  network.postMessage({token,pairs,rows,names,offset,ratings,votes:activeVotes(),...options},[rows.buffer])
+  network.postMessage({token,pairs,rows,names,offset,ratings,votes:activeVotes(),pickSeed:choiceSeed,...options},[rows.buffer])
   upgradeReady=false
   workerRows=n;workerItems=items.length
  }catch{failBrain(token)}
@@ -649,7 +713,12 @@ $('modeForm').onsubmit=e=>{
  if(!ready||busy)return
  const m=$('modeForm').elements.mode.value
  if(!Object.hasOwn(modes,m))return
+ const changed=m!==mode||bias!==manual.bias||variety!==manual.variety||
+  weirdness!==manual.weirdness||exploration!==manual.exploration||
+  autoTune!==$('autoTune').checked||pretrained!==$('pretrained').checked||
+  sliders.some(k=>locks[k]!==draftLocks[k])
  const hold=corrected||(!pending&&!!input.value)
+ if(!changed&&!failure){$('settings').close();return}
  if(m!=='neural'||failure||pretrained!==$('pretrained').checked)stopBrain()
  mode=m;bias=manual.bias;variety=manual.variety;weirdness=manual.weirdness;exploration=manual.exploration
  locks=draftLocks;autoTune=$('autoTune').checked;pretrained=$('pretrained').checked
@@ -659,7 +728,7 @@ $('modeForm').onsubmit=e=>{
  failure=reason=''
  $('settings').close()
  if(!hold){choose();render();if(n<tri(items.length))feedback('Using '+modes[m].toLowerCase()+' picks.')}
- else{updateChain();updateExploration();showPicker();feedback('Mode saved. Finish this pair first.')}
+ else{rememberPick();updateChain();updateExploration();showPicker();feedback('Mode saved. Finish this pair first.')}
  if(!input.disabled)input.focus({preventScroll:true})
 }
 $('cancelPicker').onclick=()=>$('settings').close()
@@ -699,7 +768,7 @@ $('chain').onclick=()=>{
  if(!ready||busy)return
  chain=!chain;localStorage.setItem('cm-chain',chain?'1':'0')
  if(!corrected&&!input.value){choose();render()}
- else{updateChain();feedback('Setting saved. Finish this pair first.')}
+ else{rememberPick();updateChain();feedback('Setting saved. Finish this pair first.')}
  if(!input.disabled)input.focus({preventScroll:true})
 }
 function line(a,b,index=-1){
@@ -731,6 +800,7 @@ function tile(k){
 }
 function feedback(s){$('feedback').classList.remove('discovered');$('feedback').textContent=s}
 function render(){
+ rememberPick()
  updateChain()
  showPicker()
  const over=n===tri(items.length),{done,total,label}=progress()
@@ -758,7 +828,7 @@ input.onkeydown=e=>{if(e.repeat&&e.key==='Enter'){e.preventDefault();return}
  if(e.ctrlKey&&e.key.toLowerCase()==='z'&&!input.value){e.preventDefault();record(null)}}
 function dialog(title,txt,buttons=[]){$('title').textContent=title;$('body').replaceChildren();let p=document.createElement('p');p.textContent=txt;$('body').append(p);for(const [label,fn] of buttons){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('modal').close();fn()};$('body').append(b)}$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
-$('help').onclick=()=>dialog('How it works','Keep Concepts open beside this window. Combine the two items there, then enter the result here. Enter saves and advances. Tab completes a suggestion. Ctrl + Enter records no result. Ctrl + Z with an empty field undoes the last pair. Strict finishes the lowest tier first. Other modes unlock discoveries immediately. Focus and Reuse last result narrow the choices when possible. Each pair appears once, including self-pairs. A shorter recipe lowers complexity for that concept and its descendants. Neural discovery estimates themes from your history. Predictions are approximate. Star or dislike a recent combination to guide the next pick. Tap again to undo. The last 512 ratings stay on this device. Auto-adjust changes unlocked sliders based on your ratings. Refresh your other devices before opening a save with out-of-order pairs. This companion never accesses your game account.')
+$('help').onclick=()=>dialog('How it works','Keep Concepts open beside this window. Combine the two items there, then enter the result here. Enter saves and advances. Tab completes a suggestion. Ctrl + Enter records no result. Ctrl + Z with an empty field undoes the last pair. Strict finishes the lowest tier first. Other modes unlock discoveries immediately. Focus and Reuse last result narrow the choices when possible. The displayed pair is saved on this device and restored after reloads. Changing picker settings can intentionally select a new pair. Each pair appears once, including self-pairs. A shorter recipe lowers complexity for that concept and its descendants. Neural discovery estimates themes from your history. Predictions are approximate. Star or dislike a recent combination to guide the next pick. Tap again to undo. The last 512 ratings stay on this device. Auto-adjust changes unlocked sliders based on your ratings. Refresh your other devices before opening a save with out-of-order pairs. This companion never accesses your game account.')
 // Read-only exploration indexes, rebuilt from the same authoritative pair log.
 // One counter per item, one pair per successful recipe; no new cloud fields.
 let tested=[],recipes=[],focusKey=localStorage.getItem('cm-focus')||'',recipeTotal=0
@@ -801,7 +871,7 @@ function setFocus(k){
  if(focusKey)localStorage.setItem('cm-focus',focusKey);else localStorage.removeItem('cm-focus')
  // Don't change an in-progress entry or an exact pair restored by Undo.
  if(!corrected&&!input.value){choose();render()}
- else{updateExploration();feedback('Focus saved. Finish this pair first.')}
+ else{rememberPick();updateExploration();feedback('Focus saved. Finish this pair first.')}
 }
 $('clearFocus').onclick=()=>setFocus()
 function openExplorer(mode){
@@ -969,7 +1039,7 @@ function read(){
  return new Promise((ok,bad)=>{
  let tx=db.transaction('s'),s=tx.objectStore('s'),r=s.get('meta'),data=s.getAll(IDBKeyRange.lowerBound(0),undefined)
  tx.oncomplete=()=>{try{let m=r.result||{};let rows=data.result.filter(x=>typeof x==='string');if(rows.length!==(m.n||0))throw Error('Save length mismatch')
- rebuild(rows);log=rows;rev=m.rev||'';base=m.base||'';baseN=m.baseN??(m.dirty?null:m.n||0);owner=m.owner||'';dirty=!!m.dirty;render();ready=true;ok()}catch(e){bad(e)}};tx.onabort=()=>bad(tx.error)})
+ rebuild(rows,true);log=rows;rev=m.rev||'';base=m.base||'';baseN=m.baseN??(m.dirty?null:m.n||0);owner=m.owner||'';dirty=!!m.dirty;render();ready=true;ok()}catch(e){bad(e)}};tx.onabort=()=>bad(tx.error)})
 }
 function persist(rows,version,from,metaOnly=false){
  return new Promise((ok,bad)=>{
@@ -995,7 +1065,7 @@ async function record(raw){
  dirty=true;await persist(log,crypto.randomUUID(),Math.min(n,log.length))
  if(undo){
   localSeed=seed;localStorage.setItem('cm-seed',seed);cachedPrev='';lastKnown=''
-  rebuild(log);restoreUndo(undoPair[0],undoPair[1],x)
+  rebuild(log,false,true);restoreUndo(undoPair[0],undoPair[1],x)
  }else step(log[n])
  input.value=undo?decode(x):''
  const advanced=mode==='strict'&&prev<level
@@ -1010,8 +1080,8 @@ function download(rows=log){
 async function replace(rows,cloudRev){
  if(busy||uploading)return
  busy=true
- try{cachedPrev='';lastKnown='';rebuild(rows);if(cloudRev!==undefined){base=cloudRev;baseN=rows.length;dirty=false}else dirty=true
- await persist(rows,crypto.randomUUID(),0);log=rows;input.value='';render();feedback('Save loaded.');collision=false;message('')
+ try{cachedPrev='';lastKnown='';rebuild(rows,false,true);if(cloudRev!==undefined){base=cloudRev;baseN=rows.length;dirty=false}else dirty=true
+ await persist(rows,crypto.randomUUID(),0);log=rows;input.value='';choose(true);render();feedback('Save loaded.');collision=false;message('')
  }catch(e){await read();fault(e)}finally{busy=false;kick()}
 }
 $('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let v=JSON.parse(await f.text());if(![1,2].includes(v.conceptMaxxer)||!Array.isArray(v.results))throw Error('Choose a ConceptMaxxer backup.')
