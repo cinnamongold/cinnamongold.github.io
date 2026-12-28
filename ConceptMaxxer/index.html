@@ -60,6 +60,31 @@
 footer.row{gap:2px}footer button{padding:8px 6px;font-size:13px}
 #explorer .explore-settings input{display:inline-block}
 @media(max-width:380px){footer button{font-size:12px}.modeOptions label{padding:9px}.tuner{padding:6px 2px}#settings{padding:13px}}
+#settings{max-height:93dvh;overflow-y:auto}
+#settings .applyRow{position:sticky;bottom:-1px;padding:5px 0 0;background:#191d26;box-shadow:0 12px 0 12px #191d26}
+#settings .applyRow button{margin:0}
+#settings .tuner{padding:8px 0;border-top:1px solid #ffffff10}
+#settings .tuner .row{gap:6px}
+#settings .tuner label{align-items:center;flex:1;gap:4px}
+#settings .tuner button{padding:4px 8px;margin:0;font-size:12px}
+#settings .tuner button[aria-pressed=true]{color:#b2f3dd;background:#225448}
+#settings input[type=checkbox]{height:18px;width:18px;margin:0;flex:none}
+#settings .checkline{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600}
+#settings .learnBox{background:#111820;border-radius:14px;padding:13px;margin:9px 0}
+#settings .learnBox small{display:block;margin:5px 0;color:#b0bdd1;font-size:12px}
+#settings #learningNote{margin:3px 0;padding:0;background:none;color:#98dfcb}
+#settings #resetTaste{background:none;color:#ffbbb3;margin:3px 0 0;padding:3px 0;font-size:13px}
+#settings #modelInfo{color:#97e3cb}
+#pickerHelp{overflow-wrap:anywhere}
+.line .resultValue{min-width:0;gap:8px}
+.line .resultValue>span:first-child{min-width:0;overflow-wrap:anywhere}
+.line .voteControls{display:flex;align-items:center;flex:none;gap:3px}
+.line .like{width:33px;height:35px;display:grid;place-items:center;padding:0;background:#ffffff06;color:#abb4c8;font-size:21px}
+.line .positive[aria-pressed=true]{color:#ffda8b;background:#5e492c70}
+.line .negative[aria-pressed=true]{color:#ffaaaa;background:#82373960}
+.line .negative[aria-pressed=true] svg{fill:#ffaaaa33}
+.line .oldStar{color:#ffda8b;font-size:13px;padding:2px}
+@media(max-width:480px){.line .resultValue{max-width:65%}.line{gap:6px;font-size:13px}}
 </style></head>
 <body><main><header><strong><svg width="27" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 9 14 2 26 9 14 16Z" fill="#a1f2d5"/><path d="m2 15 12 7 12-7M2 20l12 7 12-7" fill="none" stroke="#8da3ff" stroke-width="2.3"/></svg> Concept<b>Maxxer</b></strong><button id="sync">Local save</button></header>
 <p id="notice" role="alert"></p>
@@ -78,12 +103,36 @@ footer.row{gap:2px}footer button{padding:8px 6px;font-size:13px}
 <label><input name="mode" type="radio" value="strict" checked><span>Strict<small>Finish every pair in the lowest unfinished tier.</small></span></label>
 <label><input name="mode" type="radio" value="adaptive"><span>Adaptive<small>Favor simpler pairs while allowing harder ones.</small></span></label>
 <label><input name="mode" type="radio" value="free"><span>Unrestricted<small>Give every unused pair an equal chance.</small></span></label>
-<label><input name="mode" type="radio" value="neural"><span>Neural discovery<small>Learn from results and look for fresh themes.</small></span></label>
+<label><input name="mode" type="radio" value="neural"><span>Neural discovery 2.0<small>Predict results, learn your taste and vary the themes.</small></span></label>
 </div>
-<div id="biasControl" class="tuner" hidden><label for="bias">Prefer simpler pairs <output id="biasValue" for="bias"></output></label><input type="range" min="0" max="100" step="5" id="bias"><small>At 0%, complexity has no effect. Even 100% allows harder pairs.</small></div>
-<div id="varietyControl" class="tuner" hidden><label for="variety">Discovery variety <output id="varietyValue" for="variety"></output></label><input type="range" min="0" max="100" step="5" id="variety"><small>Higher values avoid recent themes and favor less explored ones.</small></div>
-<p id="learningNote" hidden></p>
-<button class="primary" type="submit">Apply</button>
+<div class="learnBox" id="tasteControl" hidden>
+<label class="checkline"><input id="autoTune" type="checkbox">Auto-adjust to my taste</label>
+<small>Stars and dislikes guide future picks. Each rating weighs the pair 80% and its result 20%. Unrated pairs stay neutral.</small>
+<p id="learningNote"></p>
+<button id="resetTaste" type="button">Reset taste</button>
+</div>
+<div id="weirdnessControl" class="tuner" hidden>
+<div class="row"><label for="weirdness">Weirdness <output id="weirdnessValue" for="weirdness"></output></label>
+<button type="button" id="weirdnessLock" aria-label="Lock weirdness" hidden>Lock</button></div>
+<input type="range" min="0" max="100" step="1" id="weirdness"><small>Familiar connections to wildly unrelated ingredients.</small></div>
+<div id="explorationControl" class="tuner" hidden>
+<div class="row"><label for="exploration">Exploration <output id="explorationValue" for="exploration"></output></label>
+<button type="button" id="explorationLock" aria-label="Lock exploration" hidden>Lock</button></div>
+<input type="range" min="0" max="100" step="1" id="exploration"><small>Reliable picks to experiments with uncertain results.</small></div>
+<div id="varietyControl" class="tuner" hidden>
+<div class="row"><label for="variety">Discovery variety <output id="varietyValue" for="variety"></output></label>
+<button type="button" id="varietyLock" aria-label="Lock discovery variety" hidden>Lock</button></div>
+<input type="range" min="0" max="100" step="1" id="variety"><small>Avoid themes from the last 10, 50 and 500 discoveries.</small></div>
+<div id="biasControl" class="tuner" hidden>
+<div class="row"><label for="bias">Prefer simpler pairs <output id="biasValue" for="bias"></output></label>
+<button type="button" id="biasLock" aria-label="Lock prefer simpler pairs" hidden>Lock</button></div>
+<input type="range" min="0" max="100" step="1" id="bias"><small>At 0%, complexity has no effect. At 100%, harder pairs are still possible.</small></div>
+<div id="modelControl" class="learnBox" hidden>
+<label class="checkline"><input id="pretrained" type="checkbox">Expanded vocabulary</label>
+<small>Download MinishLab’s potion-base-2M from Hugging Face (about 8 MB). Training runs on this device. No pairs or ratings go to Hugging Face.</small>
+<small id="modelInfo"></small><small id="trainingInfo"></small>
+</div>
+<div class="applyRow"><button class="primary" type="submit">Apply</button></div>
 </form></dialog>
 </section>
 <div class="row" id="stats"><span id="owned"></span><span id="done"></span></div>
@@ -204,10 +253,10 @@ function invalidatePick(){
  pending=null
 }
 function stopBrain(){
- invalidatePick();network?.terminate();network=null;workerRows=workerItems=trainingCount=0
+ invalidatePick();network?.terminate();network=null;workerRows=workerItems=trainingCount=0;upgradeReady=false;modelStatus='';restoredRows=0
 }
 function resetPicker(len){
- stopBrain();flexible=corrected=false;tier=null;reason=failure=''
+ stopBrain();learned={};appliedTaste=-1;flexible=corrected=false;tier=null;reason=failure=''
  dependents=[];historyData=new Int32Array(3*Math.max(256,len+16))
 }
 function lowerComplexity(id,c){
@@ -410,56 +459,120 @@ function choose(){
  place(...adaptivePick(pairs))
 }
 
-const workerURL=new URL('./discovery.worker.js?v=3',location.href)
+const workerURL=new URL('./discovery.worker.js?v=4',location.href)
 const reloadId=new URL(location.href).searchParams.get('fresh')
 if(reloadId)workerURL.searchParams.set('fresh',reloadId)
-const starKey='cm-liked-v1'
-let liked=new Set()
-try{const saved=JSON.parse(localStorage.getItem(starKey)||'[]');if(Array.isArray(saved))liked=new Set(saved)}catch{}
-function flipLike(name){
- const id=key(name)
- if(liked.has(id))liked.delete(id);else liked.add(id)
- localStorage.setItem(starKey,JSON.stringify([...liked]))
- document.querySelectorAll('.like').forEach(b=>{if(b.dataset.id===id)styleLike(b,id)})
- // Don't replace a displayed pair or an in-flight request. Updated favorites
- // will be applied on the next prediction.
- if(!pending)stopBrain()
- else pending.resetAfter=true
+// Feedback belongs to this device, independent of save revisions. Validate
+// the row AND its contents before applying a vote to a replayed history.
+const starKey='cm-liked-v1',tasteKey='cm-taste-v2'
+const sliders=['weirdness','exploration','variety','bias']
+let liked=new Set(),votes=new Map(),locks={},autoTune=false,pretrained=false
+let weirdness=setting('cm-weirdness',65),exploration=setting('cm-exploration',40)
+let learned={},modelStatus='',upgradeReady=false,restoredRows=0,tasteRevision=0,appliedTaste=-1
+try{
+ const old=JSON.parse(localStorage.getItem(starKey)||'[]')
+ if(Array.isArray(old))liked=new Set(old.filter(v=>typeof v==='string'))
+ const saved=JSON.parse(localStorage.getItem(tasteKey)||'{}')
+ autoTune=saved.auto===true;pretrained=saved.pretrained===true
+ for(const id of sliders){
+  const v=saved.locks?.[id]
+  if(Number.isInteger(v)&&v>=0&&v<=100)locks[id]=v
+ }
+ if(Array.isArray(saved.votes))for(const v of saved.votes.slice(-512)){
+  if(Number.isInteger(v?.row)&&typeof v.id==='string'&&(v.sign===1||v.sign===-1))votes.set(v.id,v)
+ }
+}catch{}
+function saveTaste(){
+ try{
+  localStorage.setItem(tasteKey,JSON.stringify({auto:autoTune,locks,pretrained,votes:[...votes.values()]}))
+  if(liked.size)localStorage.setItem(starKey,JSON.stringify([...liked]))
+  else localStorage.removeItem(starKey)
+ }catch{feedback('Your ratings could not be stored on this device.')}
 }
-function styleLike(b,id){
- const on=liked.has(id)
- b.setAttribute('aria-pressed',String(on));b.textContent=on?'★':'☆'
- b.title=on?'Remove from favorites':'Learn from more discoveries like this'
+function voteID(a,b,out){
+ return JSON.stringify([[key(items[a].name),key(items[b].name)].sort(),out>=0?key(items[out].name):''])
 }
-function addLike(name,parent){
- const b=btn('',()=>flipLike(name),'like'),id=key(name)
- b.dataset.id=id;b.setAttribute('aria-label','Favorite '+name);styleLike(b,id);parent.append(b)
+function activeVotes(){
+ const current=[]
+ for(const {row,id,sign} of votes.values()){
+  if(row<0||row>=n)continue
+  const a=historyData[row*3],b=historyData[row*3+1],out=historyData[row*3+2]
+  if(voteID(a,b,out)===id)current.push({row,a,b,out,sign,cost:Math.max(items[a].c,items[b].c)})
+ }
+ return current
+}
+function vote(row,sign){
+ if(row<0||row>=n)return
+ const id=voteID(...historyData.subarray(row*3,row*3+3))
+ const prev=votes.get(id)
+ votes.delete(id)
+ if(prev?.row!==row||prev.sign!==sign)votes.set(id,{id,row,sign})
+ if(votes.size>512)votes.delete(votes.keys().next().value)
+ tasteRevision++;saveTaste();renderRecent()
+}
+function addVotes(row,right,label){
+ const id=voteID(...historyData.subarray(row*3,row*3+3)),v=votes.get(id)
+ const rating=v?.row===row?v.sign:0
+ const controls=el('span','voteControls')
+ for(const sign of [1,-1]){
+  const on=rating===sign,action=sign===1?'Star':'Dislike'
+  const button=btn('',()=>vote(row,sign),'like '+(sign===1?'positive':'negative'))
+  button.setAttribute('aria-pressed',String(on))
+  button.setAttribute('aria-label',action+' '+label)
+  button.title=on?'Remove rating':action+' this combination'
+  if(sign===1)button.textContent=on?'★':'☆'
+  else button.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M17 4H6.6a2 2 0 0 0-2 1.5l-2 7A2 2 0 0 0 4.5 15H10l-1 4.1a2 2 0 0 0 3.5 1.7l4.5-6.3ZM17 4h4v10.5h-4Z"/></svg>'
+  controls.append(button)
+ }
+ right.append(controls)
+}
+function resetTaste(){
+ votes.clear();liked.clear();learned={};tasteRevision++;appliedTaste=tasteRevision
+ saveTaste();renderRecent();updateControls()
+ // An in-flight pick stays visible. Its old preference estimates are ignored.
+}
+$('resetTaste').onclick=()=>{
+ if(confirm('Clear stars, dislikes and learned preferences on this device? Your pairs, discoveries, manual settings and locks will stay.'))resetTaste()
 }
 function askBrain(candidates){
- const token=++serial,offset=workerRows
+ const upgrade=upgradeReady,token=++serial,offset=upgrade?0:workerRows
  j=i=items.length
- pending={token,candidates,timer:setTimeout(()=>failBrain(token),6000)}
+ pending={token,candidates,tasteRevision,timer:setTimeout(()=>failBrain(token),6000)}
  try{
   if(!network){
    const w=network=new Worker(workerURL)
    w.onmessage=e=>{
-    if(w!==network||!pending||pending.token!==e.data.token)return
+    if(w!==network)return
+    if(e.data.modelStatus){
+     modelStatus=e.data.modelStatus
+     if(e.data.upgrade)upgradeReady=true
+     if($('settings').open)updateControls()
+     return
+    }
+    if(!pending||pending.token!==e.data.token)return
     const {index,explain,count,error}=e.data
     if(error||!Number.isInteger(index)||!pending.candidates[index]){failBrain(e.data.token);return}
     const pair=pending.candidates[index]
     if(!available(...pair)){failBrain(e.data.token);return}
-    const reset=pending.resetAfter
-    invalidatePick();if(reset)stopBrain()
-    trainingCount=count;reason=explain+' · '+fmt(count)+' learned '+(count===1?'pair':'pairs')
+    if(pending.tasteRevision===tasteRevision){learned=e.data.delta||{};appliedTaste=tasteRevision}
+    invalidatePick()
+    restoredRows=e.data.restored||0
+    if(e.data.pretrained)modelStatus='Expanded vocabulary active'
+    if($('settings').open)updateControls()
+    trainingCount=count
+    reason=explain+(e.data.theme?' · predicted theme near '+e.data.theme:count>=8?' · '+Math.round(100*e.data.fresh)+'% estimated chance of discovery':count?' · learning from '+fmt(count)+(count===1?' pair':' pairs'):' · learning as you go')
     place(...pair);finishPick()
    }
    w.onerror=()=>{if(w===network&&pending)failBrain(pending.token)}
   }
   const rows=historyData.slice(3*offset,3*n)
-  const names=items.slice(workerItems).map(it=>it.name)
+  const names=items.slice(upgrade?0:workerItems).map(it=>it.name)
   const ratings=Array.from(liked,s=>ids.get(s)).filter(Number.isInteger)
   const pairs=candidates.map(([a,b])=>[a,b,Math.max(items[a].c,items[b].c)])
-  network.postMessage({token,pairs,rows,names,offset,ratings,bias,variety},[rows.buffer])
+  const options={bias,variety,weirdness,exploration,auto:autoTune,pretrained,upgrade,locks:{}}
+  if(autoTune)for(const id of Object.keys(locks)){options[id]=locks[id];options.locks[id]=true}
+  network.postMessage({token,pairs,rows,names,offset,ratings,votes:activeVotes(),...options},[rows.buffer])
+  upgradeReady=false
   workerRows=n;workerItems=items.length
  }catch{failBrain(token)}
 }
@@ -484,29 +597,65 @@ function showPicker(){
  $('bar').setAttribute('aria-label',mode==='strict'?'Tier progress':'Known pairs tested')
  $('heatSort').querySelector('option[value=available]').textContent=mode==='strict'?'Current tier first':'Available first'
 }
+let draftLocks={...locks},manual={bias,variety,weirdness,exploration}
+function effective(id){
+ if(!$('autoTune').checked||$('modeForm').elements.mode.value!=='neural')return manual[id]
+ return draftLocks[id]??Math.max(0,Math.min(100,manual[id]+(learned[id]||0)))
+}
 function updateControls(){
- const m=$('modeForm').elements.mode.value
- $('biasControl').hidden=!['adaptive','neural'].includes(m)
- $('varietyControl').hidden=$('learningNote').hidden=m!=='neural'
- $('biasValue').textContent=$('bias').value+'%'
- $('varietyValue').textContent=$('variety').value+'%'
- $('learningNote').textContent=(failure||('Local WebAssembly · '+fmt(n)+' logged '+(n===1?'pair':'pairs')+' · '+fmt([...liked].filter(s=>ids.has(s)).length)+' favorites'))+'. Stars on recent results guide future picks. Estimates improve with more examples.'
+ const m=$('modeForm').elements.mode.value,neural=m==='neural',automatic=neural&&$('autoTune').checked
+ for(const name of ['tasteControl','modelControl'])$(name).hidden=!neural
+ for(const id of sliders){
+  $(id+'Control').hidden=!neural&&!(m==='adaptive'&&id==='bias')
+  const v=effective(id),locked=draftLocks[id]!==undefined
+  $(id).value=v
+  $(id+'Lock').hidden=!automatic
+  $(id+'Lock').setAttribute('aria-pressed',String(locked))
+  $(id+'Lock').textContent=locked?'Locked':'Lock'
+  $(id+'Value').textContent=(automatic&&!locked&&manual[id]!==v?manual[id]+' → ':'')+v+'%'
+ }
+ if(!neural)return
+ const count=activeVotes().length,old=[...liked].filter(s=>ids.has(s)).length
+ $('learningNote').textContent=fmt(count)+' combo rating'+(count===1?'':'s')+(old?' · '+fmt(old)+' result favorites':'')+
+  (count&&appliedTaste!==tasteRevision?' · updates on the next pick':'')+
+  (automatic?' · drag to lock a value. Unlock to resume learning.':' · turn on auto-adjust to let ratings move the sliders.')
+ $('modelInfo').textContent=!$('pretrained').checked?'Built-in vocabulary':!pretrained?'Downloads on Apply':modelStatus||'Loads on the next neural pick'
+ $('trainingInfo').textContent=failure||('Local WebAssembly · '+fmt(n)+' logged pairs'+(restoredRows?' · '+fmt(restoredRows)+' restored from training cache':''))
 }
 $('openPicker').onclick=()=>{
  if(!ready||busy)return
- $('modeForm').elements.mode.value=mode;$('bias').value=bias;$('variety').value=variety
- updateControls();$('settings').showModal()
+ $('modeForm').elements.mode.value=mode
+ $('autoTune').checked=autoTune;$('pretrained').checked=pretrained
+ manual={bias,variety,weirdness,exploration};draftLocks={...locks}
+ updateControls();$('settings').showModal();$('settings').scrollTop=0
 }
-$('modeForm').oninput=updateControls
+for(const id of sliders){
+ $(id+'Lock').onclick=()=>{
+  if(draftLocks[id]===undefined)draftLocks[id]=effective(id)
+  else delete draftLocks[id]
+  updateControls()
+ }
+}
+$('modeForm').oninput=e=>{
+ const id=e.target.id
+ if(sliders.includes(id)){
+  if($('autoTune').checked&&$('modeForm').elements.mode.value==='neural')draftLocks[id]=+$(id).value
+  else manual[id]=+$(id).value
+ }
+ updateControls()
+}
 $('modeForm').onsubmit=e=>{
  e.preventDefault()
  if(!ready||busy)return
  const m=$('modeForm').elements.mode.value
  if(!Object.hasOwn(modes,m))return
  const hold=corrected||(!pending&&!!input.value)
- if(m!=='neural'||failure)stopBrain()
- mode=m;bias=+$('bias').value;variety=+$('variety').value
- localStorage.setItem('cm-mode',m);localStorage.setItem('cm-bias',bias);localStorage.setItem('cm-variety',variety)
+ if(m!=='neural'||failure||pretrained!==$('pretrained').checked)stopBrain()
+ mode=m;bias=manual.bias;variety=manual.variety;weirdness=manual.weirdness;exploration=manual.exploration
+ locks=draftLocks;autoTune=$('autoTune').checked;pretrained=$('pretrained').checked
+ localStorage.setItem('cm-mode',m)
+ for(const id of sliders)localStorage.setItem('cm-'+id,manual[id])
+ saveTaste()
  failure=reason=''
  $('settings').close()
  if(!hold){choose();render();if(n<tri(items.length))feedback('Using '+modes[m].toLowerCase()+' picks.')}
@@ -553,10 +702,26 @@ $('chain').onclick=()=>{
  else{updateChain();feedback('Setting saved. Finish this pair first.')}
  if(!input.disabled)input.focus({preventScroll:true})
 }
-function line(a,b,star=false){
- const row=el('div','line'),right=el('span','resultValue')
- right.append(el('span','',b));if(star)addLike(b,right)
+function line(a,b,index=-1){
+ const row=el('div','line'),right=el('span','resultValue'),text=el('span','',b)
+ right.append(text)
+ if(index>=0){
+  if(historyData[3*index+2]>=0&&liked.has(key(b))){
+   const old=btn('★',()=>{liked.delete(key(b));tasteRevision++;saveTaste();renderRecent()},'oldStar')
+   old.title='Remove previous result favorite';old.setAttribute('aria-label','Remove result favorite '+b)
+   text.append(old)
+  }
+  addVotes(index,right,a)
+ }
  row.append(el('span','',a),right);$('list').append(row)
+}
+function renderRecent(){
+ $('list').replaceChildren()
+ if(!n)line(mode==='strict'?'Your first 10 pairs use the four starters.':'Your combinations will appear here.','')
+ for(let k=n-1;k>=Math.max(0,n-30);k--){
+  const [a,b,x]=recent[k%30]
+  line(items[a].name+' + '+items[b].name,x||'No result',k)
+ }
 }
 function tile(k){
  let b=document.createElement('button'),a=items[k];b.className='tile';b.style.setProperty('--shade',['#223c59','#482e2c','#1e403a','#342e54'][k%4]);b.title='Copy '+a.name
@@ -576,9 +741,7 @@ function render(){
  else if(!over){const p=el('span','plus','+');pair.append(tile(j),p,tile(i))}
  input.disabled=over;for(const e of [$('next'),$('blank')])e.disabled=over||!!pending
  $('undo').disabled=!n;$('owned').textContent=fmt(items.length)+' concepts';$('done').textContent=fmt(n)+(n===1?' pair logged':' pairs logged')
- $('choices').replaceChildren();$('list').replaceChildren()
- if(!n)line(mode==='strict'?'Your first 10 pairs use the four starters.':'Your combinations will appear here.','')
- for(let k=n-1;k>=Math.max(0,n-30);k--){let [a,b,x]=recent[k%30];line(items[a].name+' + '+items[b].name,x||'No result',!!x)}
+ $('choices').replaceChildren();renderRecent()
  if(over)feedback('Every possible pair from your items is logged.');else if(input.value)suggest()
  updateExploration()
 }
@@ -595,7 +758,7 @@ input.onkeydown=e=>{if(e.repeat&&e.key==='Enter'){e.preventDefault();return}
  if(e.ctrlKey&&e.key.toLowerCase()==='z'&&!input.value){e.preventDefault();record(null)}}
 function dialog(title,txt,buttons=[]){$('title').textContent=title;$('body').replaceChildren();let p=document.createElement('p');p.textContent=txt;$('body').append(p);for(const [label,fn] of buttons){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('modal').close();fn()};$('body').append(b)}$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
-$('help').onclick=()=>dialog('How it works','Keep Concepts open beside this window. Combine the two items there, then enter the result here. Enter saves and advances. Tab completes a suggestion. Ctrl + Enter records no result. Ctrl + Z with an empty field undoes the last pair. Strict finishes the lowest tier first. Other modes unlock discoveries immediately. Focus and Reuse last result narrow the choices when possible. Each pair appears once, including self-pairs. A shorter recipe lowers complexity for that concept and its descendants. Neural discovery estimates variety from your history and local favorites. Its predictions are approximate. Refresh your other devices before opening a save with out-of-order pairs. This companion never accesses your game account.')
+$('help').onclick=()=>dialog('How it works','Keep Concepts open beside this window. Combine the two items there, then enter the result here. Enter saves and advances. Tab completes a suggestion. Ctrl + Enter records no result. Ctrl + Z with an empty field undoes the last pair. Strict finishes the lowest tier first. Other modes unlock discoveries immediately. Focus and Reuse last result narrow the choices when possible. Each pair appears once, including self-pairs. A shorter recipe lowers complexity for that concept and its descendants. Neural discovery estimates themes from your history. Predictions are approximate. Star or dislike a recent combination to guide the next pick. Tap again to undo. The last 512 ratings stay on this device. Auto-adjust changes unlocked sliders based on your ratings. Refresh your other devices before opening a save with out-of-order pairs. This companion never accesses your game account.')
 // Read-only exploration indexes, rebuilt from the same authoritative pair log.
 // One counter per item, one pair per successful recipe; no new cloud fields.
 let tested=[],recipes=[],focusKey=localStorage.getItem('cm-focus')||'',recipeTotal=0
