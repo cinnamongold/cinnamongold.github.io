@@ -9,10 +9,41 @@
 #chain i:before{content:"";display:block;width:17px;height:17px;background:#fff;border-radius:50%}
 #chain[aria-checked=true] i{background:#99f0cd}
 #chain[aria-checked=true] i:before{transform:translateX(17px);background:#13382c}
+.explore-launch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.explore-launch button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid #303644;background:#191d26;padding:12px;min-width:0;border-radius:14px}
+.explore-launch button:hover{background:#232a36;border-color:#45566a}
+.explore-launch svg{width:24px;height:24px;flex:none;color:#9aead3}.explore-launch span{min-width:0}.explore-launch b{display:block;font-size:13px;font-weight:650}.explore-launch small{display:block;font-size:11px;font-weight:400;color:#a9b8ca;margin-top:2px}
+#focusStrip{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #385951;background:#203631;color:#b1eed9;padding:8px 10px;border-radius:12px;margin:0 0 12px;font-size:13px}#focusStrip[hidden]{display:none}#focusStrip button{flex:none;padding:4px 8px}
+#explorer{width:min(95%,790px);padding:clamp(12px,3vw,24px);max-height:92dvh;scrollbar-width:thin}
+#explorer h1{font-size:21px}#explorer .row{flex-wrap:wrap}#explorer button{font-size:13px;margin:0}#explorer input,#explorer select{min-width:0;width:100%;margin:0;background:#11161e;padding:10px 12px;color:#f7f8fc;border:1px solid #414b5e;border-radius:10px;font:14px system-ui}#explorer select{width:auto;max-width:100%}#explorer input:focus{border-color:#99f0cd}
+.explore-tabs{display:flex;gap:6px;margin:14px 0 15px;padding:4px;background:#11161e;border-radius:12px}.explore-tabs button{flex:1;background:none;color:#adb8cd;padding:9px}.explore-tabs button[aria-selected=true]{background:#293748;color:#b1f1da}
+.explore-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}.explore-head>input{flex:1}.explore-head>select{flex:0 1 auto}
+.explore-overview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.explore-overview div{background:#10151d;border:1px solid #2c3646;border-radius:11px;padding:10px;overflow-wrap:anywhere}.explore-overview b{display:block;font-size:21px;color:#e6faf3;font-variant-numeric:tabular-nums}.explore-overview small{font-size:11px}
+.heat-legend{display:flex;align-items:center;gap:8px;color:#acb9ce;font-size:11px;margin:0 0 12px}.heat-legend i{height:8px;flex:1;max-width:130px;border-radius:8px;background:linear-gradient(90deg,#303b4e 0%,#4475a6 35%,#319c97 70%,#91e8bb 100%)}
+.heat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:7px;max-height:48dvh;overflow:auto;overscroll-behavior:contain;padding:2px}
+#explorer .heat-cell{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:5px;min-height:73px;min-width:0;text-align:left;padding:9px 10px;background:var(--heatbg);border:1px solid var(--heatborder);border-radius:10px;overflow-wrap:anywhere}
+.heat-cell strong{font-size:13px;letter-spacing:0;font-weight:650}.heat-cell small{font-size:11px;color:#c1cdd9;font-variant-numeric:tabular-nums}.heat-cell i{height:3px;border-radius:4px;background:#ffffff16;overflow:hidden}.heat-cell i span{display:block;height:100%;background:var(--heatfill);border-radius:4px;transition:width .2s}
+#explorer .heat-cell[aria-pressed=true]{outline:2px solid #9aedcf;outline-offset:-2px}
+.explore-detail{background:#11161e;border:1px solid #354353;border-radius:13px;padding:12px;margin:12px 0;overflow-wrap:anywhere}.explore-detail strong{font-size:16px;letter-spacing:0}.explore-detail p{font-size:13px;margin:7px 0 12px}.explore-detail .row{justify-content:flex-start}
+.explore-page{display:flex;align-items:center;justify-content:space-between;margin:10px 0;color:#aebbd0;font-size:12px}.explore-page button:disabled{opacity:.3}
+#geneMatches{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 10px}#geneMatches:empty{display:none}#geneMatches button{background:#2a3545}
+.gene-info{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.gene-info strong{font-size:20px;letter-spacing:-.4px;overflow-wrap:anywhere}.gene-info small{display:block}.gene-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}.gene-controls>div{display:flex;align-items:center;gap:5px}.gene-controls button{min-width:32px}.gene-path{display:flex;align-items:center;gap:7px;margin:10px 0;color:#bfcadd;font-size:12px}.gene-path span{flex:1;text-align:center;overflow-wrap:anywhere}
+.gene-scroll{border:1px solid #303b4d;border-radius:12px;overflow:auto;overscroll-behavior:contain;max-height:48dvh;background:radial-gradient(#354054 0.65px,transparent 0.65px) 0 0/16px 16px,#10151d;touch-action:pan-x pan-y;scrollbar-width:thin}
+.gene-scroll svg{display:block;margin-inline:auto;max-width:none;min-height:140px;user-select:none}.gene-node{cursor:pointer}.gene-node:focus rect,.gene-node:hover rect{stroke:#9af0cf;stroke-width:2}.gene-node text{pointer-events:none}.gene-caption{display:block;margin:8px 0;color:#adb9cb;font-size:12px}
+.explore-settings{border-top:1px solid #303844;margin-top:15px;padding-top:12px;display:flex;align-items:center;gap:13px;flex-wrap:wrap;font-size:12px;color:#b9c5d7}
+#explorer .explore-settings input{width:auto;margin:0;accent-color:#99f0cd;vertical-align:middle}
+.explore-empty{padding:12px;color:#a9b8ca;font-size:13px}
+#stats span{display:inline-block;transform-origin:center}progress::-webkit-progress-value{transition:width .22s ease-out}progress::-moz-progress-bar{transition:width .22s ease-out}
+@keyframes countPop{0%{transform:scale(1)}40%{transform:scale(1.08);color:#c4ffe5}100%{transform:scale(1)}}
+@keyframes feedbackFlash{0%{opacity:.55;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes discoverGlow{0%{box-shadow:0 0 0 0 #99f0cd45}100%{box-shadow:0 0 0 9px #99f0cd00}}
+#stats .count-pop{animation:countPop .32s ease-out}#feedback.logged{animation:feedbackFlash .28s ease-out}#feedback.discovered{color:#a4f2ce;font-weight:650}#comboCard.discovered{animation:discoverGlow .5s ease-out}
+@media(max-width:420px){.explore-launch button{gap:7px;padding:10px 8px}.explore-launch svg{width:20px;height:20px}.explore-launch small{font-size:10px}.explore-overview div{padding:8px}.explore-overview b{font-size:18px}.heat-grid{grid-template-columns:repeat(auto-fill,minmax(99px,1fr))}#explorer{max-height:95dvh}.explore-head{gap:6px}}
+@media(prefers-reduced-motion:reduce){#stats .count-pop,#feedback.logged,#comboCard.discovered{animation:none}progress::-webkit-progress-value,progress::-moz-progress-bar,.heat-cell i span{transition:none}}
 </style></head>
 <body><main><header><strong><svg width="27" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 9 14 2 26 9 14 16Z" fill="#a1f2d5"/><path d="m2 15 12 7 12-7M2 20l12 7 12-7" fill="none" stroke="#8da3ff" stroke-width="2.3"/></svg> Concept<b>Maxxer</b></strong><button id="sync">Local save</button></header>
 <p id="notice" role="alert"></p>
-<section><div class="row"><h1 id="cmp">Complexity 1</h1><span id="count"></span></div><progress aria-label="Tier progress" id="bar"></progress>
+<section id="comboCard"><div class="row"><h1 id="cmp">Complexity 1</h1><span id="count"></span></div><progress aria-label="Tier progress" id="bar"></progress>
 <div id="pair" class="pair"></div>
 <small id="feedback" aria-live="polite">Make this pair in Concepts. Tap an ingredient to copy.</small>
 <form id="form" class="entry"><input aria-label="Result from Concepts" id="result" autocomplete="off" autocapitalize="words" maxlength="120" placeholder="Enter result" enterkeyhint="next" autofocus><button class="primary" id="next">Next ↵</button></form>
@@ -20,6 +51,33 @@
 <div class="row actions"><button id="undo" title="Ctrl + Z">Undo</button><button id="blank" title="Ctrl + Enter">No result</button><a href="https://conceptsgame.io/" target="_blank" rel="noopener">Open Concepts</a></div>
 <button id="chain" role="switch" aria-checked="false" aria-label="Reuse last result" aria-describedby="chainHint"><span>Reuse last result<small id="chainHint">Use it in the next unused pair in this tier.</small></span><i></i></button></section>
 <div class="row" id="stats"><span id="owned"></span><span id="done"></span></div>
+<div class="explore-launch">
+<button id="openHeat" type="button" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1" opacity=".3"/><rect x="9" y="2" width="6" height="6" rx="1" opacity=".65"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="2" y="9" width="6" height="6" rx="1" opacity=".7"/><rect x="9" y="9" width="6" height="6" rx="1"/><rect x="16" y="9" width="6" height="6" rx="1" opacity=".4"/><rect x="2" y="16" width="6" height="6" rx="1" opacity=".25"/><rect x="9" y="16" width="6" height="6" rx="1" opacity=".45"/><rect x="16" y="16" width="6" height="6" rx="1" opacity=".8"/></svg><span><b>Heatmap</b><small id="heatSummary">Exploration coverage</small></span></button>
+<button id="openGene" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 7v4M5 17v-4h14v4M12 11v2"/><rect x="9" y="2" width="6" height="5" rx="1.3" fill="currentColor"/><rect x="2" y="17" width="6" height="5" rx="1.3"/><rect x="16" y="17" width="6" height="5" rx="1.3"/></svg><span><b>Genealogy</b><small id="geneSummary">Discovery history</small></span></button>
+</div>
+<div id="focusStrip" hidden><span id="focusStatus"></span><button id="clearFocus" type="button">Clear focus</button></div>
+<dialog id="explorer" aria-labelledby="exploreTitle">
+<div class="row"><h1 id="exploreTitle">Explore progress</h1><button id="closeExplorer" type="button">Close</button></div>
+<div class="explore-tabs" role="tablist" aria-label="Progress view"><button id="tabHeat" role="tab" aria-selected="true" aria-controls="heatPanel" type="button">Heatmap</button><button id="tabGene" role="tab" aria-selected="false" aria-controls="genePanel" type="button">Genealogy</button></div>
+<div id="heatPanel" role="tabpanel" aria-labelledby="tabHeat">
+<div class="explore-overview"><div><b id="coverageValue">0%</b><small>Known pairs tested</small></div><div><b id="masteredValue">0</b><small>Fully explored</small></div><div><b id="remainingValue">10</b><small>Pairs remaining</small></div></div>
+<div class="heat-legend"><span>Untested</span><i></i><span>Fully explored</span></div>
+<div class="explore-head"><input id="heatSearch" aria-label="Search concepts" placeholder="Find a concept" autocomplete="off"><select id="heatSort" aria-label="Sort heatmap"><option value="least">Least explored</option><option value="most">Most explored</option><option value="name">Name A–Z</option><option value="available">Current tier first</option></select></div>
+<div id="heatDetail" class="explore-detail" hidden></div>
+<div id="heatGrid" class="heat-grid"></div>
+<div class="explore-page"><button id="heatPrev" type="button">Previous</button><span id="heatPage"></span><button id="heatNext" type="button">Next</button></div>
+<small>Coverage counts all known partners, including self-pairs. It can decrease when you discover a new concept.</small>
+</div>
+<div id="genePanel" role="tabpanel" aria-labelledby="tabGene" hidden>
+<input id="geneSearch" aria-label="Find a concept's recipe tree" placeholder="Find a concept" autocomplete="off"><div id="geneMatches"></div>
+<div class="gene-info"><span><strong id="geneName"></strong><small id="geneMeta"></small></span><button id="geneToHeat" type="button">View coverage</button></div>
+<div class="gene-path"><button id="recipePrev" type="button" aria-label="Previous recipe">‹</button><span id="recipeLabel"></span><button id="recipeNext" type="button" aria-label="Next recipe">›</button></div>
+<div class="gene-controls"><div><label for="geneDepth" class="muted">Depth</label><select id="geneDepth"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div><div><button id="zoomOut" type="button" aria-label="Zoom out">−</button><button id="zoomReset" type="button" aria-label="Reset zoom">100%</button><button id="zoomIn" type="button" aria-label="Zoom in">+</button></div></div>
+<div id="geneScroll" class="gene-scroll" tabindex="0" aria-label="Recipe tree, scroll to pan"></div>
+<small class="gene-caption">Choose any node to explore its recipes. Scroll or swipe to pan; use + and − to zoom.</small>
+</div>
+<div class="explore-settings"><label><input id="soundSetting" type="checkbox"> Feedback sounds</label><label id="hapticLabel" hidden><input id="hapticSetting" type="checkbox"> Haptics</label></div>
+</dialog>
 <details open><summary>Recent combinations</summary><div id="list"></div></details>
 <footer class="row"><button id="help">How it works</button><button id="backup">Save & sync</button></footer>
 <dialog id="modal"><div class="row"><h1 id="title"></h1><button id="close">Close</button></div><div id="body"></div></dialog>
@@ -33,7 +91,7 @@ const shapes=[
 '<path fill="#71dab2" d="M1 54 23 12l12 19 9-10 19 33Z"/><path fill="#327f70" d="M23 12v42h40L44 21l-9 10Z"/><path fill="#dcf9ef" d="M13 31 23 12l12 19-12-5Z"/>',
 '<path fill="none" stroke="#c2b4ff" stroke-linecap="round" stroke-width="5" d="M5 23h27a8 8 0 1 0-8-8M11 33h39a8 8 0 1 0-8-8M6 43h29a8 8 0 1 1-8 8"/>']
 let items,ids,log=[],n=0,j=0,i=0,level=1,start=0,end=4,rev='',busy=false,ready=false
-function init(){items=['Water','Fire','Earth','Air'].map(name=>({name,c:1}));ids=new Map(items.map((a,k)=>[key(a.name),k]));n=i=j=start=0;level=1;end=4}
+function init(){resetExploration();items=['Water','Fire','Earth','Air'].map(name=>({name,c:1}));ids=new Map(items.map((a,k)=>[key(a.name),k]));n=i=j=start=0;level=1;end=4}
 const tri=k=>k*(k+1)/2
 let swaps,seed,slot,recent,prevFirst,legacyUndo=false
 let localSeed=Number(localStorage.getItem('cm-seed'))||crypto.getRandomValues(new Uint32Array(1))[0]||1
@@ -63,7 +121,8 @@ function preferLast(){
  for(let k=0;k<count;k++)if(selectPair(last,lo+(offset+k)%count))return true
  return false
 }
-function choose(useLast=chain){
+function choose(useLast=chain,useFocus=true){
+ if(useFocus&&preferFocus())return
  if(useLast&&preferLast())return
  let left=tri(end)-n
  if(!left){i=j=end;return}
@@ -82,27 +141,28 @@ function step(row,replay=false){
  const tag=row.split('\0')[1],fields=tag.split(':'),stored=Number(fields[0])
  if(!Number.isInteger(stored)||stored<1||stored>4294967295)throw Error('Invalid shuffle')
  seed=stored
- if(fields.length===1)choose(false)
+ if(fields.length===1)choose(false,false)
  else if(fields.length!==3||!selectPair(Number(fields[1]),Number(fields[2])))throw Error('Invalid or repeated pair in save')
  }
  recent[n%30]=[j,i,x];prevFirst=j
  positions.delete(swaps.get(slot)??slot)
  if(slot!==n){let moved=swaps.get(n)??n;swaps.set(slot,moved);positions.set(moved,slot)}
  swaps.delete(n)
- if(x&&!ids.has(key(x))){ids.set(key(x),items.length);items.push({name:x,c:level+1})}
+ if(x&&!ids.has(key(x))){ids.set(key(x),items.length);items.push({name:x,c:level+1});tested.push(0);recipes.push([])}
+ addExploration(j,i,x?ids.get(key(x)):undefined)
  n++
  if(n===tri(end)&&end<items.length){level++;start=end;end=items.length;swaps.clear();positions.clear()}
  if(!replay)choose()
 }
-function rebuild(rows){legacyUndo=false;init();recent=[];prevFirst=-1;seed=localSeed;swaps=new Map;positions=new Map
+function rebuild(rows){const oldHeat=items?.[heatSelected]?.name,oldGene=items?.[geneSelected]?.name;legacyUndo=false;init();recent=[];prevFirst=-1;seed=localSeed;swaps=new Map;positions=new Map
  for(const x of rows)step(x,true)
- if(localStorage.getItem('cm-chain')===null&&rows.length)chain=rows.at(-1).startsWith('\0')&&rows.at(-1).split('\0')[1].includes(':')
+ heatSelected=oldHeat?ids.get(key(oldHeat))??-1:-1;geneSelected=oldGene?ids.get(key(oldGene))??-1:-1
  choose()
 }
 function updateChain(){
  $('chain').setAttribute('aria-checked',String(chain))
  const last=n?recent[(n-1)%30][2]:'',id=last?ids.get(key(last)):undefined
- $('chainHint').textContent=!chain?'Prefer it when this tier allows it.':j>=items.length?'All pairs complete.':id===undefined?'Ready for your next result.':j===id?'Using your last result now.':id>=end?'New item · available in tier '+items[id].c+'.':'No unused pair for it in this tier.'
+ $('chainHint').textContent=!chain?'Prefer it when this tier allows it.':j>=items.length?'All pairs complete.':id===undefined?'Ready for your next result.':(j===id||i===id)?'Using your last result now.':focusKey&&ids.has(focusKey)&&eligibleRemaining(ids.get(focusKey))?'Focused concept takes priority.':id>=end?'New item · available in tier '+items[id].c+'.':'No unused pair for it in this tier.'
 }
 $('chain').onclick=()=>{
  if(!ready||busy)return
@@ -118,7 +178,7 @@ function tile(k){
  if(k>=4)b.querySelector('text').textContent=Array.from(a.name)[0].toUpperCase()
  b.querySelector('span').textContent=a.name;b.onclick=async()=>{try{await navigator.clipboard.writeText(a.name);feedback('Copied '+a.name)}catch{feedback('Copy unavailable')}};return b
 }
-function feedback(s){$('feedback').textContent=s}
+function feedback(s){$('feedback').classList.remove('discovered');$('feedback').textContent=s}
 function render(){
  updateChain()
  let over=j>=items.length,done=n-tri(start),total=tri(end)-tri(start)
@@ -131,6 +191,7 @@ function render(){
  if(!n)line('Your first 10 pairs use the four starters.','')
  for(let k=n-1;k>=Math.max(0,n-30);k--){let [a,b,x]=recent[k%30];line(items[a].name+' + '+items[b].name,x||'No result')}
  if(over)feedback('Every possible pair from your items is logged.')
+ updateExploration()
 }
 function suggest(){
  $('choices').replaceChildren();const s=key(input.value);if(!s)return
@@ -146,6 +207,211 @@ input.onkeydown=e=>{if(e.repeat&&e.key==='Enter'){e.preventDefault();return}
 function dialog(title,txt,buttons=[]){$('title').textContent=title;$('body').replaceChildren();let p=document.createElement('p');p.textContent=txt;$('body').append(p);for(const [label,fn] of buttons){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('modal').close();fn()};$('body').append(b)}$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
 $('help').onclick=()=>dialog('How it works','Keep Concepts open beside this window. Combine the two items there, then enter the result here. Enter saves and advances. Tab completes a suggestion. Ctrl + Enter records no result. Ctrl + Z with an empty field undoes the last pair. Reuse last result tries the previous right ingredient first, then the left, then another unused partner. Brand-new results unlock in the next tier. Other pairs are shuffled. Each appears once, including self-pairs. A result is one level above its higher ingredient. Known items keep their lowest level. This companion never accesses your game account.')
+// Read-only exploration indexes, rebuilt from the same authoritative pair log.
+// One counter per item, one pair per successful recipe; no new cloud fields.
+let tested=[],recipes=[],focusKey=localStorage.getItem('cm-focus')||'',recipeTotal=0
+function resetExploration(){
+ tested=[0,0,0,0];recipes=[[],[],[],[]];recipeTotal=0
+}
+function addExploration(a,b,result){
+ tested[a]++;if(b!==a)tested[b]++
+ if(result!==undefined){recipes[result].push([a,b]);recipeTotal++}
+}
+function eligibleRemaining(k){
+ if(k<0||k>=end)return 0
+ // All partners from previous tiers were already tested. The current
+ // eligible inventory ends at end; newly discovered items wait for the next tier.
+ return Math.max(0,end-tested[k])
+}
+function preferFocus(){
+ if(!focusKey||n>=tri(end))return false
+ const k=ids.get(focusKey)
+ if(k===undefined||!eligibleRemaining(k))return false
+ // If both conveniences can be honored, use the previous result as partner.
+ const last=n?recent[(n-1)%30][2]:'',lastId=last?ids.get(key(last)):undefined
+ if(chain&&lastId!==undefined&&selectPair(k,lastId))return true
+ const lo=k<start?start:0,count=end-lo,offset=Math.floor(random(2*n)*count)
+ for(let q=0;q<count;q++)if(selectPair(k,lo+(offset+q)%count))return true
+ return false
+}
+const pageSize=60, explorer=$('explorer')
+let exploreMode='heat',heatPage=0,heatSelected=-1,geneSelected=-1,geneRecipe=0,geneZoom=1,geneWidth=0,geneHeight=0
+let soundEnabled=localStorage.getItem('cm-sound')==='1',hapticEnabled=localStorage.getItem('cm-haptic')==='1',audioContext
+const pc=(a,b)=>!b||!a?0:a===b?100:Math.min(99.9,Math.max(.1,Math.round(a/b*1000)/10))
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e}
+const btn=(txt,fn,cls)=>{const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b}
+function updateExploration(){
+ $('openHeat').disabled=$('openGene').disabled=false
+ $('heatSummary').textContent=pc(n,tri(items.length))+'% of known pairs'
+ $('geneSummary').textContent=fmt(items.length-4)+' discoveries · '+fmt(recipeTotal)+' recipes'
+ const k=ids.get(focusKey),active=k!==undefined
+ $('focusStrip').hidden=!active
+ if(active){const remaining=eligibleRemaining(k);$('focusStatus').textContent=items[k].name+' focused · '+(remaining?fmt(remaining)+' left this tier':n===tri(items.length)?'all known partners tested':'waiting for next eligible tier')}
+ if(explorer.open){if(exploreMode==='heat')renderHeat();else renderGene()}
+}
+function setFocus(k){
+ if(!ready||busy)return
+ focusKey=k===undefined?'':key(items[k].name)
+ if(focusKey)localStorage.setItem('cm-focus',focusKey);else localStorage.removeItem('cm-focus')
+ // Don't change an in-progress entry or an exact pair restored by Undo.
+ if(!legacyUndo&&!input.value){choose();render()}
+ else{updateExploration();feedback('Focus saved. Finish this pair first.')}
+}
+$('clearFocus').onclick=()=>setFocus()
+function openExplorer(mode){
+ if(!ready||!items)return
+ if(!explorer.open)explorer.showModal()
+ switchExplore(mode)
+}
+function switchExplore(mode){
+ exploreMode=mode
+ $('tabHeat').setAttribute('aria-selected',String(mode==='heat'));$('tabGene').setAttribute('aria-selected',String(mode==='gene'))
+ $('heatPanel').hidden=mode!=='heat';$('genePanel').hidden=mode!=='gene'
+ if(mode==='heat')renderHeat();else{if(geneSelected<0||geneSelected>=items.length)selectGene(items.length-1);else renderGene()}
+}
+$('openHeat').onclick=()=>openExplorer('heat');$('openGene').onclick=()=>openExplorer('gene')
+$('tabHeat').onclick=()=>switchExplore('heat');$('tabGene').onclick=()=>switchExplore('gene')
+$('closeExplorer').onclick=()=>explorer.close()
+explorer.addEventListener('close',()=>{if(!input.disabled)input.focus({preventScroll:true})})
+function renderHeat(){
+ const total=items.length
+ $('coverageValue').textContent=pc(n,tri(total))+'%'
+ $('masteredValue').textContent=fmt(tested.reduce((s,t)=>s+(t===total),0))
+ $('remainingValue').textContent=fmt(tri(total)-n)
+ const query=key($('heatSearch').value),sort=$('heatSort').value,order=[]
+ for(let k=0;k<total;k++)if(!query||key(items[k].name).includes(query))order.push(k)
+ order.sort((a,b)=>sort==='name'?items[a].name.localeCompare(items[b].name):sort==='most'?tested[b]-tested[a]||a-b:sort==='available'?Number(!!eligibleRemaining(b))-Number(!!eligibleRemaining(a))||tested[a]-tested[b]||a-b:tested[a]-tested[b]||a-b)
+ const pages=Math.max(1,Math.ceil(order.length/pageSize));heatPage=Math.max(0,Math.min(heatPage,pages-1))
+ $('heatPage').textContent=order.length?fmt(heatPage*pageSize+1)+'–'+fmt(Math.min((heatPage+1)*pageSize,order.length))+' of '+fmt(order.length):'No matches'
+ $('heatPrev').disabled=heatPage===0;$('heatNext').disabled=heatPage>=pages-1
+ const frag=document.createDocumentFragment()
+ for(const k of order.slice(heatPage*pageSize,(heatPage+1)*pageSize)){
+  const ratio=tested[k]/total,p=pc(tested[k],total),hue=215-ratio*57
+  const cell=btn('',()=>{heatSelected=k;renderHeat()},'heat-cell')
+  cell.style.setProperty('--heatbg','hsl('+hue+' '+(22+ratio*24)+'% '+(19+ratio*10)+'%)')
+  cell.style.setProperty('--heatborder','hsl('+hue+' '+(24+ratio*30)+'% '+(29+ratio*19)+'%)')
+  cell.style.setProperty('--heatfill','hsl('+hue+' 62% '+(56+ratio*17)+'%)')
+  cell.setAttribute('aria-pressed',String(k===heatSelected))
+  cell.setAttribute('aria-label',items[k].name+', '+tested[k]+' of '+total+' partners tested')
+  const meter=document.createElement('i'),fill=document.createElement('span');fill.style.width=ratio*100+'%';meter.append(fill)
+  cell.append(el('strong','',items[k].name),el('small','',fmt(tested[k])+'/'+fmt(total)+' · '+p+'%'),meter)
+  frag.append(cell)
+ }
+ if(!order.length)frag.append(el('div','explore-empty','No matching concepts.'))
+ $('heatGrid').replaceChildren(frag)
+ renderHeatDetail()
+}
+function renderHeatDetail(){
+ const panel=$('heatDetail'),k=heatSelected
+ if(k<0||k>=items.length){panel.hidden=true;return}
+ panel.hidden=false;panel.replaceChildren()
+ const selected=key(items[k].name)===focusKey,remaining=eligibleRemaining(k)
+ panel.append(el('strong','',items[k].name+' · '+pc(tested[k],items.length)+'%'))
+ const description=fmt(tested[k])+' of '+fmt(items.length)+' partners tested. '+(k>=end?'Unlocks next tier.':remaining?fmt(remaining)+' unused pairs in the current tier.':'No unused pairs in the current tier.')
+ panel.append(el('p','',description))
+ const actions=el('div','row'),focus=btn(selected?'Clear focus':'Prioritize this concept',()=>{setFocus(selected?undefined:k);if(!selected){explorer.close();if(!input.disabled)input.focus({preventScroll:true})}},selected?'':'primary')
+ const tree=btn('View genealogy',()=>{switchExplore('gene');selectGene(k)})
+ actions.append(focus,tree);panel.append(actions)
+}
+$('heatSearch').oninput=()=>{heatPage=0;renderHeat()};$('heatSort').onchange=()=>{heatPage=0;renderHeat()}
+$('heatPrev').onclick=()=>{heatPage--;renderHeat();$('heatGrid').scrollTop=0}
+$('heatNext').onclick=()=>{heatPage++;renderHeat();$('heatGrid').scrollTop=0}
+function selectGene(k){
+ if(k<0||k>=items.length)return
+ geneSelected=k;geneRecipe=0;geneZoom=1;$('geneSearch').value='';$('geneMatches').replaceChildren();renderGene(true)
+}
+$('geneSearch').oninput=()=>{
+ const q=key($('geneSearch').value),matches=$('geneMatches');matches.replaceChildren();if(!q)return
+ let count=0
+ for(let k=0;k<items.length;k++)if(key(items[k].name)===q){matches.append(btn(items[k].name,()=>selectGene(k)));count++;break}
+ for(let k=0;k<items.length&&count<12;k++)if(key(items[k].name)!==q&&key(items[k].name).includes(q)){matches.append(btn(items[k].name,()=>selectGene(k)));count++}
+ if(!count)matches.append(el('small','','No matching concepts.'))
+}
+$('geneSearch').onkeydown=e=>{if(e.key==='Enter'&&$('geneMatches').querySelector('button')){e.preventDefault();$('geneMatches').querySelector('button').click()}}
+$('geneToHeat').onclick=()=>{
+ heatSelected=geneSelected;heatPage=0;$('heatSearch').value=items[geneSelected].name;switchExplore('heat')
+}
+function recipeCount(k){return recipes[k].length+(k<4?1:0)}
+function getRecipe(k,index=0){return k<4?(index?recipes[k][index-1]:null):recipes[k][index]||null}
+$('recipePrev').onclick=()=>{geneRecipe=Math.max(0,geneRecipe-1);renderGene(true)}
+$('recipeNext').onclick=()=>{geneRecipe=Math.min(recipeCount(geneSelected)-1,geneRecipe+1);renderGene(true)}
+$('geneDepth').onchange=()=>renderGene(true)
+function resizeTree(){
+ const svg=$('geneScroll').firstElementChild;if(!svg)return
+ const width=Math.max(geneWidth,Math.min(420,$('geneScroll').clientWidth||geneWidth))*geneZoom
+ svg.style.width=Math.round(width)+'px';svg.style.height=Math.round(geneHeight*width/geneWidth)+'px'
+ $('zoomReset').textContent=Math.round(geneZoom*100)+'%';$('zoomOut').disabled=geneZoom<=.55;$('zoomIn').disabled=geneZoom>=2.4
+}
+function zoomGene(next){
+ const sc=$('geneScroll'),old=sc.firstElementChild?.getBoundingClientRect().width||1,center=(sc.scrollLeft+sc.clientWidth/2)/old
+ geneZoom=Math.min(2.4,Math.max(.55,next));resizeTree();const width=sc.firstElementChild?.getBoundingClientRect().width||old;sc.scrollLeft=center*width-sc.clientWidth/2
+}
+$('zoomOut').onclick=()=>zoomGene(geneZoom/1.25);$('zoomIn').onclick=()=>zoomGene(geneZoom*1.25);$('zoomReset').onclick=()=>zoomGene(1)
+const NS='http://www.w3.org/2000/svg'
+function svgNode(tag,attrs={},content){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(content!==undefined)e.textContent=content;return e}
+function renderGene(center=false){
+ if(geneSelected<0||geneSelected>=items.length){geneSelected=items.length-1;geneRecipe=0}
+ const k=geneSelected,depth=Number($('geneDepth').value)||2,total=recipeCount(k)
+ geneRecipe=Math.max(0,Math.min(geneRecipe,total-1))
+ const selectedRecipe=getRecipe(k,geneRecipe)
+ $('geneName').textContent=items[k].name
+ $('geneMeta').textContent='Complexity '+items[k].c+' · '+fmt(recipes[k].length)+' recorded recipe'+(recipes[k].length===1?'':'s')
+ $('recipeLabel').textContent=selectedRecipe?(geneRecipe+(k<4?0:1))+' of '+fmt(recipes[k].length)+' · '+(k>=4&&geneRecipe===0?'First discovery':'Alternative recipe')+' — '+items[selectedRecipe[0]].name+' + '+items[selectedRecipe[1]].name:'Starting element'
+ $('recipePrev').disabled=geneRecipe===0;$('recipeNext').disabled=geneRecipe>=total-1
+ // Bounded ancestry: first discovery for descendants; chosen recipe for root.
+ // Alternative recipes may include their own result: cut any repeated ancestor.
+ const nodes=[],edges=[];let leaf=0,maxDepth=0
+ function branch(id,level,path){
+  maxDepth=Math.max(level,maxDepth);const cycle=path.has(id),recipe=level===0?selectedRecipe:getRecipe(id)
+  const node={id,level,cycle,more:!cycle&&!!recipe&&level===depth,x:0,y:0};nodes.push(node)
+  if(!cycle&&recipe&&level<depth){
+   const next=new Set(path);next.add(id)
+   const a=branch(recipe[0],level+1,next),b=branch(recipe[1],level+1,next)
+   node.x=(a.x+b.x)/2;edges.push([node,a],[node,b])
+  }else node.x=leaf++*156+84
+  return node
+ }
+ branch(k,0,new Set());geneWidth=Math.max(280,leaf*156+12);geneHeight=maxDepth*94+90
+ const svg=svgNode('svg',{viewBox:'0 0 '+geneWidth+' '+geneHeight,role:'group','aria-label':'Discovery genealogy for '+items[k].name})
+ const offset=(geneWidth-(leaf*156+12))/2
+ for(const node of nodes){node.x+=offset;node.y=24+node.level*94}
+ for(const [parent,child] of edges){const y=parent.y+55,ey=child.y,mid=(y+ey)/2;svg.append(svgNode('path',{d:'M'+parent.x+' '+y+' V'+mid+' H'+child.x+' V'+ey,fill:'none',stroke:'#506e80','stroke-width':'1.7'}))}
+ for(const node of nodes){
+  const a=items[node.id],x=node.x-69,y=node.y
+  const g=svgNode('g',{class:'gene-node',tabindex:'0',role:'button','aria-label':'Explore '+a.name+(node.cycle?', repeated ancestor':'')})
+  g.append(svgNode('rect',{x,y,width:138,height:55,rx:11,fill:node.level===0?'#244339':'#202b3a',stroke:node.level===0?'#8ce7c0':'#52657a','stroke-width':node.level===0?2:1.2}))
+  const chars=Array.from(a.name),caption=chars.length>16?chars.slice(0,15).join('')+'…':a.name
+  const title=svgNode('text',{x:node.x,y:y+22,'text-anchor':'middle',fill:'#eff9f5','font-size':'12.5','font-weight':'650'},caption)
+  g.append(title);if(chars.length>12)title.setAttribute('data-fit','true')
+  g.append(svgNode('text',{x:node.x,y:y+40,'text-anchor':'middle',fill:'#a7b9cb','font-size':'10.5'},node.cycle?'Repeated ancestor':node.more?'More recipes ↓':node.id<4?'Starter':'Complexity '+a.c))
+  g.append(svgNode('title',{},a.name))
+  g.onclick=()=>selectGene(node.id);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectGene(node.id)}}
+  svg.append(g)
+ }
+ const scroll=$('geneScroll'),left=scroll.scrollLeft,top=scroll.scrollTop;scroll.replaceChildren(svg);resizeTree()
+ for(const label of svg.querySelectorAll?.('[data-fit]')||[]){try{if(label.getComputedTextLength()>120){label.setAttribute('textLength','120');label.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch{}}
+ scroll.scrollLeft=center?(scroll.scrollWidth-scroll.clientWidth)/2:left;scroll.scrollTop=center?0:top
+}
+$('soundSetting').checked=soundEnabled;$('hapticSetting').checked=hapticEnabled;$('hapticLabel').hidden=typeof navigator.vibrate!=='function'
+function prepareAudio(){
+ if(!soundEnabled)return
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioContext??=new AC();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{})}catch{}
+}
+$('soundSetting').onchange=()=>{soundEnabled=$('soundSetting').checked;localStorage.setItem('cm-sound',soundEnabled?'1':'0');if(soundEnabled){prepareAudio();playFeedback(true)}}
+$('hapticSetting').onchange=()=>{hapticEnabled=$('hapticSetting').checked;localStorage.setItem('cm-haptic',hapticEnabled?'1':'0');if(hapticEnabled)navigator.vibrate?.(12)}
+function playFeedback(discovery){
+ // A quiet, short UI tick, not music. Opt-in, and never blocks saving.
+ try{if(soundEnabled&&audioContext?.state==='running'){const t=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.setValueAtTime(discovery?830:510,t);osc.frequency.exponentialRampToValueAtTime(discovery?730:375,t+.07);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(discovery?.085:.045,t+.009);gain.gain.exponentialRampToValueAtTime(.0001,t+.105);osc.connect(gain).connect(audioContext.destination);osc.start(t);osc.stop(t+.11)}}catch{}
+ try{if(hapticEnabled)navigator.vibrate?.(discovery?22:9)}catch{}
+}
+function pulse(el,cls){
+ el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)
+}
+function animateRecord(newItem){
+ $('feedback').classList.toggle('discovered',newItem);pulse($('feedback'),'logged');pulse($('done'),'count-pop')
+ if(newItem){pulse($('owned'),'count-pop');pulse($('comboCard'),'discovered')}
+ playFeedback(newItem)
+}
 </script>
 <script>
 let db,base='',owner='',cloud=null,remote,stopWatch,auth,authSDK,fs,storeDB,uploading=false,dirty=false,collision=false
@@ -169,13 +435,14 @@ function persist(rows,version,from,metaOnly=false){
 }
 async function record(raw){
  if(busy||!ready||raw===null&&!n||raw!==null&&j>=items.length)return
- busy=true;let prev=level,old=n,undo=raw===null,x=undo?log.pop():raw.trim().replace(/\s+/gu,' '),was=dirty
- if(!undo){const pair=[j,i],oldSlot=slot;choose(false);const standardA=j,standardB=i;[j,i]=pair;slot=oldSlot;if(ids.has(key(x)))x=items[ids.get(key(x))].name;log.push(legacyUndo?x:'\0'+seed+(chain||j!==standardA||i!==standardB?':'+j+':'+i:'')+'\0'+x);legacyUndo=false}
+ if(raw!==null)prepareAudio()
+ busy=true;let prev=level,old=n,oldItems=items.length,undo=raw===null,x=undo?log.pop():raw.trim().replace(/\s+/gu,' '),was=dirty
+ if(!undo){const pair=[j,i],oldSlot=slot;choose(false,false);const standardA=j,standardB=i;[j,i]=pair;slot=oldSlot;if(ids.has(key(x)))x=items[ids.get(key(x))].name;log.push(legacyUndo?x:'\0'+seed+(chain||j!==standardA||i!==standardB?':'+j+':'+i:'')+'\0'+x);legacyUndo=false}
  try{
  dirty=true;await persist(log,crypto.randomUUID(),Math.min(n,log.length))
- if(undo){localSeed=seed;localStorage.setItem("cm-seed",seed);cachedPrev='';lastKnown='';rebuild(log);if(x===decode(x)){legacyUndo=true;j=Math.floor((Math.sqrt(8*n+1)-1)/2);i=n-tri(j)}else{let fields=x.split('\0')[1].split(':');if(fields.length===3)selectPair(+fields[1],+fields[2]);else choose(false)}}else step(log[n])
- input.value=undo?decode(x):'';feedback(undo?'Undone. Correct the result below.':prev!==level?'Tier complete. Now mixing complexity '+level+'.':(x||'No result')+' saved · '+fmt(old+1)+' total')
- render();input.focus({preventScroll:true});if(undo)input.select()
+ if(undo){localSeed=seed;localStorage.setItem("cm-seed",seed);cachedPrev='';lastKnown='';rebuild(log);if(x===decode(x)){legacyUndo=true;j=Math.floor((Math.sqrt(8*n+1)-1)/2);i=n-tri(j)}else{let fields=x.split('\0')[1].split(':');if(fields.length===3)selectPair(+fields[1],+fields[2]);else choose(false,false)}}else step(log[n])
+ input.value=undo?decode(x):'';feedback(undo?'Undone. Correct the result below.':items.length>oldItems?'New discovery: '+x+' · '+fmt(items.length)+' concepts'+(prev!==level?' · Tier '+level+' unlocked':''):prev!==level?'Tier complete. Now mixing complexity '+level+'.':(x||'No result')+' saved · '+fmt(old+1)+' total')
+ render();if(!undo)animateRecord(items.length>oldItems);input.focus({preventScroll:true});if(undo)input.select()
  }catch(e){dirty=was;await read();fault(e)}finally{busy=false;kick()}
 }
 if(channel)channel.onmessage=async e=>{if(e.data!==rev&&!busy&&!uploading){if(input.value){ready=false;message('Progress changed in another window. Reload before entering another result.');return}await read();feedback('Updated from another window.');kick()}}
@@ -423,3 +690,4 @@ async function syncNow(force){
 let lastKnown='',cachedPrev='',cacheEnd=0
 addEventListener('online',()=>kick())
 </script></body></html>
+
