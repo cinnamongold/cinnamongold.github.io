@@ -40,6 +40,26 @@
 #stats .count-pop{animation:countPop .32s ease-out}#feedback.logged{animation:feedbackFlash .28s ease-out}#feedback.discovered{color:#a4f2ce;font-weight:650}#comboCard.discovered{animation:discoverGlow .5s ease-out}
 @media(max-width:420px){.explore-launch button{gap:7px;padding:10px 8px}.explore-launch svg{width:20px;height:20px}.explore-launch small{font-size:10px}.explore-overview div{padding:8px}.explore-overview b{font-size:18px}.heat-grid{grid-template-columns:repeat(auto-fill,minmax(99px,1fr))}#explorer{max-height:95dvh}.explore-head{gap:6px}}
 @media(prefers-reduced-motion:reduce){#stats .count-pop,#feedback.logged,#comboCard.discovered{animation:none}progress::-webkit-progress-value,progress::-moz-progress-bar,.heat-cell i span{transition:none}}
+#openPicker{border-top:1px solid #ffffff12;display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;gap:10px;padding:11px 3px 3px;border-radius:0}
+#openPicker b{font-weight:600}#openPicker small,.modeOptions small,.tuner small{display:block;font-size:12px;margin-top:2px;font-weight:400}
+#openPicker .adjust{color:#a4ecd4;display:flex;align-items:center;gap:7px;font-size:13px}#openPicker .adjust span{font-size:22px;font-weight:400}
+#openPicker .fallback{color:#ffd399}#settings{width:min(94%,475px);scrollbar-width:thin;overscroll-behavior:contain}
+#settings .modeOptions{display:grid;gap:7px;margin:16px 0}
+.modeOptions label{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #30394a;background:#141923;border-radius:13px;cursor:pointer;font-weight:600;font-size:14px}
+.modeOptions label:has(:checked){background:#203634;border-color:#6ac9ad;color:#bbf7df}
+#settings input{accent-color:#92ebcb;cursor:pointer;padding:0;background:none}
+#settings input[type=radio]{width:17px;height:17px;flex:none;margin:0}#settings input[type=range]{height:23px;margin:6px 0}
+#settings input:focus-visible{outline:2px solid #9ceccc;outline-offset:3px}
+.tuner{padding:10px 2px}.tuner label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}.tuner output{color:#a8efd7;font-variant-numeric:tabular-nums}
+#settings .primary{margin:6px 0 0;width:100%}#learningNote{font-size:12px;background:#10161d;border-radius:10px;padding:10px;margin:6px 0}
+#cmp{font-size:clamp(16px,4.5vw,21px);white-space:normal}#count{font-size:14px;text-align:right}
+#pair.waiting{min-height:138px;display:flex;align-items:center;justify-content:center;color:#afc5d7;text-align:center;font-size:14px}
+.line .resultValue{display:flex;align-items:center;gap:6px;text-align:right;color:#a7ebd6}
+.line .like{font-size:19px;line-height:1.1;color:#a3afc5;padding:4px;flex:none}.line .like[aria-pressed=true]{color:#ffda8b}
+#focusStrip{overflow-wrap:anywhere}#refreshApp{color:#adcfdf}
+footer.row{gap:2px}footer button{padding:8px 6px;font-size:13px}
+#explorer .explore-settings input{display:inline-block}
+@media(max-width:380px){footer button{font-size:12px}.modeOptions label{padding:9px}.tuner{padding:6px 2px}#settings{padding:13px}}
 </style></head>
 <body><main><header><strong><svg width="27" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M2 9 14 2 26 9 14 16Z" fill="#a1f2d5"/><path d="m2 15 12 7 12-7M2 20l12 7 12-7" fill="none" stroke="#8da3ff" stroke-width="2.3"/></svg> Concept<b>Maxxer</b></strong><button id="sync">Local save</button></header>
 <p id="notice" role="alert"></p>
@@ -49,7 +69,23 @@
 <form id="form" class="entry"><input aria-label="Result from Concepts" id="result" autocomplete="off" autocapitalize="words" maxlength="120" placeholder="Enter result" enterkeyhint="next" autofocus><button class="primary" id="next">Next ↵</button></form>
 <div id="choices"></div>
 <div class="row actions"><button id="undo" title="Ctrl + Z">Undo</button><button id="blank" title="Ctrl + Enter">No result</button><a href="https://conceptsgame.io/" target="_blank" rel="noopener">Open Concepts</a></div>
-<button id="chain" role="switch" aria-checked="false" aria-label="Reuse last result" aria-describedby="chainHint"><span>Reuse last result<small id="chainHint">Use it in the next unused pair in this tier.</small></span><i></i></button></section>
+<button id="chain" role="switch" aria-checked="false" aria-label="Reuse last result" aria-describedby="chainHint"><span>Reuse last result<small id="chainHint">Use it in the next unused pair in this tier.</small></span><i></i></button>
+<button id="openPicker" type="button" aria-haspopup="dialog" disabled><span><b id="modeName">Strict</b><small id="pickerHelp">Finish the lowest tier first</small></span><span class="adjust">Change <span aria-hidden="true">›</span></span></button>
+<dialog id="settings" aria-labelledby="modesHeading">
+<form id="modeForm">
+<div class="row"><h1 id="modesHeading">Pair selection</h1><button type="button" id="cancelPicker">Cancel</button></div>
+<div class="modeOptions">
+<label><input name="mode" type="radio" value="strict" checked><span>Strict<small>Finish every pair in the lowest unfinished tier.</small></span></label>
+<label><input name="mode" type="radio" value="adaptive"><span>Adaptive<small>Favor simpler pairs while allowing harder ones.</small></span></label>
+<label><input name="mode" type="radio" value="free"><span>Unrestricted<small>Give every unused pair an equal chance.</small></span></label>
+<label><input name="mode" type="radio" value="neural"><span>Neural discovery<small>Learn from results and look for fresh themes.</small></span></label>
+</div>
+<div id="biasControl" class="tuner" hidden><label for="bias">Prefer simpler pairs <output id="biasValue" for="bias"></output></label><input type="range" min="0" max="100" step="5" id="bias"><small>At 0%, complexity has no effect. Even 100% allows harder pairs.</small></div>
+<div id="varietyControl" class="tuner" hidden><label for="variety">Discovery variety <output id="varietyValue" for="variety"></output></label><input type="range" min="0" max="100" step="5" id="variety"><small>Higher values avoid recent themes and favor less explored ones.</small></div>
+<p id="learningNote" hidden></p>
+<button class="primary" type="submit">Apply</button>
+</form></dialog>
+</section>
 <div class="row" id="stats"><span id="owned"></span><span id="done"></span></div>
 <div class="explore-launch">
 <button id="openHeat" type="button" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1" opacity=".3"/><rect x="9" y="2" width="6" height="6" rx="1" opacity=".65"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="2" y="9" width="6" height="6" rx="1" opacity=".7"/><rect x="9" y="9" width="6" height="6" rx="1"/><rect x="16" y="9" width="6" height="6" rx="1" opacity=".4"/><rect x="2" y="16" width="6" height="6" rx="1" opacity=".25"/><rect x="9" y="16" width="6" height="6" rx="1" opacity=".45"/><rect x="16" y="16" width="6" height="6" rx="1" opacity=".8"/></svg><span><b>Heatmap</b><small id="heatSummary">Exploration coverage</small></span></button>
@@ -79,10 +115,10 @@
 <div class="explore-settings"><label><input id="soundSetting" type="checkbox"> Feedback sounds</label><label id="hapticLabel" hidden><input id="hapticSetting" type="checkbox"> Haptics</label></div>
 </dialog>
 <details open><summary>Recent combinations</summary><div id="list"></div></details>
-<footer class="row"><button id="help">How it works</button><button id="backup">Save & sync</button></footer>
+<footer class="row"><button id="help">How it works</button><button id="refreshApp" type="button">Hard refresh</button><button id="backup">Save & sync</button></footer>
 <dialog id="modal"><div class="row"><h1 id="title"></h1><button id="close">Close</button></div><div id="body"></div></dialog>
 <input id="file" type="file" accept=".json" hidden>
-</main><script src="./firebase-config.js?v=2"></script><script>
+</main><script>
 'use strict'
 const $=id=>document.getElementById(id), input=$('result'), fmt=n=>n.toLocaleString(), key=x=>x.trim().replace(/\s+/gu,' ').normalize('NFC').toLowerCase()
 const shapes=[
@@ -121,7 +157,7 @@ function preferLast(){
  for(let k=0;k<count;k++)if(selectPair(last,lo+(offset+k)%count))return true
  return false
 }
-function choose(useLast=chain,useFocus=true){
+function chooseLegacy(useLast=chain,useFocus=true){
  if(useFocus&&preferFocus())return
  if(useLast&&preferLast())return
  let left=tri(end)-n
@@ -133,45 +169,388 @@ function choose(useLast=chain,useFocus=true){
  }
 }
 function decode(x){return typeof x==='string'&&x.startsWith('\0')?x.slice(x.indexOf('\0',1)+1):x}
+// Preserves the seed-only v1 permutation for the original prefix of any log.
+// Once a user logs an unrestricted pair, every later row has explicit IDs.
+// Consumption in the existing sparse permutation still works when its upper
+// bound grows: the shuffled suffix [n, tri(items.length)) contains unused IDs.
+const modes={strict:'Strict',adaptive:'Adaptive',free:'Unrestricted',neural:'Neural discovery'}
+let mode=localStorage.getItem('cm-mode')||'strict'
+if(!Object.hasOwn(modes,mode))mode='strict'
+function setting(k,d){const value=localStorage.getItem(k);return value===null||!Number.isFinite(+value)?d:Math.min(100,Math.max(0,+value))}
+let bias=setting('cm-bias',30),variety=setting('cm-variety',80)
+let flexible=false, corrected=false, tier=null, network=null, pending=null, serial=0, workerRows=0,workerItems=0
+let failure='',reason='', trainingCount=0
+let historyData=new Int32Array(3*256), dependents=[]
+const pairID=(a,b)=>tri(Math.max(a,b))+Math.min(a,b)
+function available(a,b){
+ if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>=items.length||b>=items.length)return false
+ const id=pairID(a,b),pos=positions.get(id)??id
+ return pos>=n&&(swaps.get(pos)??pos)===id
+}
+function place(a,b){
+ if(!available(a,b))throw Error('Unknown or repeated ingredient pair')
+ j=a;i=b;const id=pairID(a,b);slot=positions.get(id)??id
+}
+function invalidatePick(){
+ serial++
+ if(pending)clearTimeout(pending.timer)
+ pending=null
+}
+function stopBrain(){
+ invalidatePick();network?.terminate();network=null;workerRows=workerItems=trainingCount=0
+}
+function resetPicker(len){
+ stopBrain();flexible=corrected=false;tier=null;reason=failure=''
+ dependents=[];historyData=new Int32Array(3*Math.max(256,len+16))
+}
+function lowerComplexity(id,c){
+ if(items[id].c<=c)return
+ items[id].c=c;tier=null
+ // Propagate a shorter recipe even when descendants were discovered first.
+ const q=[id]
+ for(let p=0;p<q.length;p++){
+  const k=q[p]
+  for(const [other,out] of dependents[k]||[]){
+   const cost=1+Math.max(items[k].c,items[other].c)
+   if(cost<items[out].c){items[out].c=cost;q.push(out)}
+  }
+ }
+}
+function indexPair(a,b,out){
+ if(3*n>=historyData.length){
+  const larger=new Int32Array(2*historyData.length);larger.set(historyData);historyData=larger
+ }
+ historyData[3*n]=a;historyData[3*n+1]=b;historyData[3*n+2]=out??-1
+ if(out!==undefined&&out>=4){
+  ;(dependents[a]??=[]).push([b,out])
+  if(a!==b)(dependents[b]??=[]).push([a,out])
+  if(flexible)lowerComplexity(out,1+Math.max(items[a].c,items[b].c))
+ }
+ if(tier){
+  if(Math.max(items[a].c,items[b].c)!==tier.level)tier=null
+  else{
+   tier.done++;tier.left[a]--;if(a!==b)tier.left[b]--
+   if(tier.done===tier.total)tier=null
+  }
+ }
+}
 function step(row,replay=false){
- let x=decode(row)
- if(n>=tri(end)||typeof x!=='string'||x.length>120||x&& !key(x))throw Error('Invalid save entry')
- if(row===x){if(swaps.size)throw Error('Mixed log formats');slot=n;j=Math.floor((Math.sqrt(8*n+1)-1)/2);i=n-tri(j)}
- else{
- const tag=row.split('\0')[1],fields=tag.split(':'),stored=Number(fields[0])
- if(!Number.isInteger(stored)||stored<1||stored>4294967295)throw Error('Invalid shuffle')
- seed=stored
- if(fields.length===1)choose(false,false)
- else if(fields.length!==3||!selectPair(Number(fields[1]),Number(fields[2])))throw Error('Invalid or repeated pair in save')
+ const x=decode(row)
+ if(typeof x!=='string'||x.length>120||(x&&!key(x))||x.includes('\0')||n>=tri(items.length))throw Error('Invalid save entry')
+ const explicit=row.startsWith('\0v2:')
+ if(explicit){
+  const match=/^\0v2:(\d+):(\d+)\0/.exec(row)
+  if(!match)throw Error('Invalid ingredient IDs')
+  place(Number(match[1]),Number(match[2]));flexible=true
+ }else{
+  if(flexible||n>=tri(end))throw Error('Invalid legacy save order')
+  if(row===x){
+   if(swaps.size)throw Error('Mixed log formats')
+   slot=n;j=Math.floor((Math.sqrt(8*n+1)-1)/2);i=n-tri(j)
+  }else{
+   const fields=row.split('\0')[1].split(':'),stored=Number(fields[0])
+   if(!Number.isInteger(stored)||stored<1||stored>4294967295||row.indexOf('\0',1)<0)throw Error('Invalid shuffle')
+   seed=stored
+   if(fields.length===1)chooseLegacy(false,false)
+   else if(fields.length!==3||!selectPair(Number(fields[1]),Number(fields[2])))throw Error('Invalid or repeated pair in save')
+  }
  }
  recent[n%30]=[j,i,x];prevFirst=j
  positions.delete(swaps.get(slot)??slot)
- if(slot!==n){let moved=swaps.get(n)??n;swaps.set(slot,moved);positions.set(moved,slot)}
+ if(slot!==n){const moved=swaps.get(n)??n;swaps.set(slot,moved);positions.set(moved,slot)}
  swaps.delete(n)
- if(x&&!ids.has(key(x))){ids.set(key(x),items.length);items.push({name:x,c:level+1});tested.push(0);recipes.push([])}
- addExploration(j,i,x?ids.get(key(x)):undefined)
- n++
- if(n===tri(end)&&end<items.length){level++;start=end;end=items.length;swaps.clear();positions.clear()}
+ const resultKey=x?key(x):null
+ if(x&&!ids.has(resultKey)){
+  ids.set(resultKey,items.length)
+  items.push({name:x,c:1+Math.max(items[j].c,items[i].c)})
+  tested.push(0);recipes.push([])
+ }
+ const out=x?ids.get(resultKey):undefined
+ addExploration(j,i,out);indexPair(j,i,out);n++
+ if(!flexible&&n===tri(end)&&end<items.length){level++;start=end;end=items.length;swaps.clear();positions.clear()}
  if(!replay)choose()
 }
-function rebuild(rows){const oldHeat=items?.[heatSelected]?.name,oldGene=items?.[geneSelected]?.name;legacyUndo=false;init();recent=[];prevFirst=-1;seed=localSeed;swaps=new Map;positions=new Map
+function rebuild(rows){
+ const oldHeat=items?.[heatSelected]?.name,oldGene=items?.[geneSelected]?.name
+ resetPicker(rows.length);legacyUndo=false;init();recent=[];prevFirst=-1;seed=localSeed;swaps=new Map;positions=new Map
  for(const x of rows)step(x,true)
  heatSelected=oldHeat?ids.get(key(oldHeat))??-1:-1;geneSelected=oldGene?ids.get(key(oldGene))??-1:-1
  choose()
 }
+function encodedResult(x){
+ if(!available(j,i))throw Error('That pair is no longer available. Refresh before continuing.')
+ if(x.includes('\0')||x.length>120)throw Error('Invalid result')
+ if(flexible||mode!=='strict'||!legacyUndo&&!selectPair(j,i))return '\0v2:'+j+':'+i+'\0'+x
+ if(legacyUndo)return x
+ // Retain the old compact encoding when the seeded choice matches exactly.
+ const a=j,b=i,s=slot;chooseLegacy(false,false)
+ const needsIDs=chain||a!==j||b!==i;j=a;i=b;slot=s
+ return '\0'+seed+(needsIDs?':'+j+':'+i:'')+'\0'+x
+}
+function restoreUndo(a,b,x){
+ invalidatePick();corrected=true;legacyUndo=x===decode(x);place(a,b)
+ reason='Correcting the last pair'
+}
+// After free mixing, IDs no longer sort by tier. Build one sorted view only
+// when strict mode needs a new frontier. No pair matrix is allocated.
+function strictFrontier(){
+ if(tier)return tier
+ const sorted=items.map((_,k)=>k).sort((a,b)=>items[a].c-items[b].c||a-b)
+ const used=new Map()
+ for(let t=0;t<3*n;t+=3){
+  const c=Math.max(items[historyData[t]].c,items[historyData[t+1]].c)
+  used.set(c,(used.get(c)||0)+1)
+ }
+ let lo=0
+ while(lo<sorted.length){
+  const c=items[sorted[lo]].c
+  let hi=lo+1
+  while(hi<sorted.length&&items[sorted[hi]].c===c)hi++
+  const done=used.get(c)||0,total=tri(hi)-tri(lo)
+  if(done<total){
+   const left=new Int32Array(items.length)
+   for(let k=0;k<hi;k++)left[sorted[k]]=k<lo?hi-lo:hi
+   for(let t=0;t<3*n;t+=3){
+    const a=historyData[t],b=historyData[t+1]
+    if(Math.max(items[a].c,items[b].c)===c){left[a]--;if(a!==b)left[b]--}
+   }
+   return tier={sorted,lo,hi,level:c,done,total,left}
+  }
+  lo=hi
+ }
+ return null
+}
+function eligibleRemaining(k){
+ if(!items[k]||n===tri(items.length))return 0
+ if(mode!=='strict')return items.length-tested[k]
+ if(!flexible)return k<end?Math.max(0,end-tested[k]):0
+ return strictFrontier()?.left[k]||0
+}
+function progress(){
+ if(mode!=='strict'||n===tri(items.length))return {done:n,total:tri(items.length),label:modes[mode]}
+ if(!flexible)return {done:n-tri(start),total:tri(end)-tri(start),label:'Complexity '+level}
+ const t=strictFrontier()
+ return {done:t.done,total:t.total,label:'Complexity '+t.level}
+}
+function pairAllowed(a,b){
+ if(!available(a,b))return false
+ return mode!=='strict'||Math.max(items[a].c,items[b].c)===(flexible?strictFrontier()?.level:level)
+}
+function pickStrict(){
+ const t=strictFrontier()
+ // Rejection sampling is cheap at the start of a tier. At its tail use
+ // per-item counts to locate an unused partner without a quadratic scan.
+ for(let r=0;r<18;r++){
+  const [a,b]=unpack(tri(t.lo)+Math.floor(Math.random()*t.total))
+  if(available(t.sorted[a],t.sorted[b]))return [t.sorted[a],t.sorted[b]]
+ }
+ const first=Math.floor(Math.random()*t.hi)
+ for(let z=0;z<t.hi;z++){
+  const a=t.sorted[(first+z)%t.hi]
+  if(t.left[a]>0)return partners(a,1)[0]
+ }
+ throw Error('Inconsistent tier index')
+}
+function partners(k,limit){
+ const size=items.length,offset=Math.floor(Math.random()*size),sample=[]
+ let count=0
+ for(let z=0;z<size;z++){
+  const other=(offset+z)%size
+  if(!pairAllowed(k,other))continue
+  count++
+  const pos=count<=limit?count-1:Math.floor(Math.random()*count)
+  if(pos<limit)sample[pos]=[k,other]
+ }
+ return sample
+}
+function samplePairs(limit){
+ // Partial Fisher–Yates over the unconsumed suffix, without editing it.
+ const remap=new Map(),list=[],size=tri(items.length)-n
+ for(let z=0;z<Math.min(size,limit);z++){
+  const p=z+Math.floor(Math.random()*(size-z)),v=n+(remap.get(p)??p)
+  remap.set(p,remap.get(z)??z);list.push(unpack(swaps.get(v)??v))
+ }
+ return list
+}
+function adaptivePick(pairs){
+ if(!bias||mode==='free')return pairs[0]
+ let total=0,best=pairs[0]
+ for(const pair of pairs){
+  const w=Math.pow(Math.max(items[pair[0]].c,items[pair[1]].c),-bias/25)
+  total+=w;if(Math.random()*total<w)best=pair
+ }
+ return best
+}
+function choose(){
+ corrected=legacyUndo=false;invalidatePick();reason=''
+ if(n===tri(items.length)){j=i=items.length;return}
+ if(mode==='strict'&&!flexible){chooseLegacy();return}
+ if(mode==='strict')level=strictFrontier().level
+ const [a,b,x]=n?recent[(n-1)%30]:[],last=chain&&x?ids.get(key(x)):undefined
+ const focus=ids.get(focusKey),pin=eligibleRemaining(focus)?focus:eligibleRemaining(last)?last:undefined
+ let pairs
+ if(pin!==undefined){
+  if(pin===focus&&last!==undefined&&pairAllowed(pin,last))pairs=[[pin,last]]
+  if(pin===last&&mode!=='neural'&&!pairs){
+   if(pairAllowed(pin,b))pairs=[[pin,b]]
+   else if(pairAllowed(pin,a))pairs=[[pin,a]]
+  }
+  pairs??=partners(pin,mode==='neural'?256:128)
+ }
+ if(mode==='strict'){place(...(pairs?.[0]||pickStrict()));return}
+ pairs??=samplePairs(mode==='neural'?384:mode==='free'||!bias?1:192)
+ if(mode==='neural'&&!failure){askBrain(pairs);return}
+ place(...adaptivePick(pairs))
+}
+
+const workerURL=new URL('./discovery.worker.js?v=3',location.href)
+const reloadId=new URL(location.href).searchParams.get('fresh')
+if(reloadId)workerURL.searchParams.set('fresh',reloadId)
+const starKey='cm-liked-v1'
+let liked=new Set()
+try{const saved=JSON.parse(localStorage.getItem(starKey)||'[]');if(Array.isArray(saved))liked=new Set(saved)}catch{}
+function flipLike(name){
+ const id=key(name)
+ if(liked.has(id))liked.delete(id);else liked.add(id)
+ localStorage.setItem(starKey,JSON.stringify([...liked]))
+ document.querySelectorAll('.like').forEach(b=>{if(b.dataset.id===id)styleLike(b,id)})
+ // Don't replace a displayed pair or an in-flight request. Updated favorites
+ // will be applied on the next prediction.
+ if(!pending)stopBrain()
+ else pending.resetAfter=true
+}
+function styleLike(b,id){
+ const on=liked.has(id)
+ b.setAttribute('aria-pressed',String(on));b.textContent=on?'★':'☆'
+ b.title=on?'Remove from favorites':'Learn from more discoveries like this'
+}
+function addLike(name,parent){
+ const b=btn('',()=>flipLike(name),'like'),id=key(name)
+ b.dataset.id=id;b.setAttribute('aria-label','Favorite '+name);styleLike(b,id);parent.append(b)
+}
+function askBrain(candidates){
+ const token=++serial,offset=workerRows
+ j=i=items.length
+ pending={token,candidates,timer:setTimeout(()=>failBrain(token),6000)}
+ try{
+  if(!network){
+   const w=network=new Worker(workerURL)
+   w.onmessage=e=>{
+    if(w!==network||!pending||pending.token!==e.data.token)return
+    const {index,explain,count,error}=e.data
+    if(error||!Number.isInteger(index)||!pending.candidates[index]){failBrain(e.data.token);return}
+    const pair=pending.candidates[index]
+    if(!available(...pair)){failBrain(e.data.token);return}
+    const reset=pending.resetAfter
+    invalidatePick();if(reset)stopBrain()
+    trainingCount=count;reason=explain+' · '+fmt(count)+' learned '+(count===1?'pair':'pairs')
+    place(...pair);finishPick()
+   }
+   w.onerror=()=>{if(w===network&&pending)failBrain(pending.token)}
+  }
+  const rows=historyData.slice(3*offset,3*n)
+  const names=items.slice(workerItems).map(it=>it.name)
+  const ratings=Array.from(liked,s=>ids.get(s)).filter(Number.isInteger)
+  const pairs=candidates.map(([a,b])=>[a,b,Math.max(items[a].c,items[b].c)])
+  network.postMessage({token,pairs,rows,names,offset,ratings,bias,variety},[rows.buffer])
+  workerRows=n;workerItems=items.length
+ }catch{failBrain(token)}
+}
+function failBrain(token){
+ if(pending?.token!==token)return
+ const pair=adaptivePick(pending.candidates)
+ stopBrain();failure='Neural engine unavailable · using adaptive picks. Reapply to retry.'
+ place(...pair);finishPick()
+}
+function finishPick(){
+ const focused=document.activeElement===input||document.activeElement===document.body
+ render()
+ if(focused&&!document.querySelector('dialog[open]'))input.focus({preventScroll:true})
+}
+function showPicker(){
+ input.readOnly=!!pending
+ $('openPicker').disabled=false
+ $('modeName').textContent=modes[mode]
+ $('pickerHelp').textContent=mode==='strict'?'Finish the lowest tier first':mode==='free'?'All unused pairs':mode==='adaptive'?bias+'% simplicity preference':pending?'Ranking pairs on this device…':failure||reason||'Learning from your history'
+ $('pickerHelp').classList.toggle('fallback',!!failure&&mode==='neural')
+ $('count').title=mode==='strict'?'Pairs in the current tier':'All known pairs'
+ $('bar').setAttribute('aria-label',mode==='strict'?'Tier progress':'Known pairs tested')
+ $('heatSort').querySelector('option[value=available]').textContent=mode==='strict'?'Current tier first':'Available first'
+}
+function updateControls(){
+ const m=$('modeForm').elements.mode.value
+ $('biasControl').hidden=!['adaptive','neural'].includes(m)
+ $('varietyControl').hidden=$('learningNote').hidden=m!=='neural'
+ $('biasValue').textContent=$('bias').value+'%'
+ $('varietyValue').textContent=$('variety').value+'%'
+ $('learningNote').textContent=(failure||('Local WebAssembly · '+fmt(n)+' logged '+(n===1?'pair':'pairs')+' · '+fmt([...liked].filter(s=>ids.has(s)).length)+' favorites'))+'. Stars on recent results guide future picks. Estimates improve with more examples.'
+}
+$('openPicker').onclick=()=>{
+ if(!ready||busy)return
+ $('modeForm').elements.mode.value=mode;$('bias').value=bias;$('variety').value=variety
+ updateControls();$('settings').showModal()
+}
+$('modeForm').oninput=updateControls
+$('modeForm').onsubmit=e=>{
+ e.preventDefault()
+ if(!ready||busy)return
+ const m=$('modeForm').elements.mode.value
+ if(!Object.hasOwn(modes,m))return
+ const hold=corrected||(!pending&&!!input.value)
+ if(m!=='neural'||failure)stopBrain()
+ mode=m;bias=+$('bias').value;variety=+$('variety').value
+ localStorage.setItem('cm-mode',m);localStorage.setItem('cm-bias',bias);localStorage.setItem('cm-variety',variety)
+ failure=reason=''
+ $('settings').close()
+ if(!hold){choose();render();if(n<tri(items.length))feedback('Using '+modes[m].toLowerCase()+' picks.')}
+ else{updateChain();updateExploration();showPicker();feedback('Mode saved. Finish this pair first.')}
+ if(!input.disabled)input.focus({preventScroll:true})
+}
+$('cancelPicker').onclick=()=>$('settings').close()
+function restoreDraft(){
+ if(!reloadId)return
+ try{
+  const id='cm-draft-'+reloadId,v=JSON.parse(sessionStorage.getItem(id)||'null')
+  sessionStorage.removeItem(id)
+  if(v&&v.rev===rev&&available(v.a,v.b)){
+   invalidatePick();place(v.a,v.b);corrected=!!v.corrected;legacyUndo=!!v.legacyUndo
+   render();input.value=v.text;suggest();feedback('Refreshed. Your pair is ready.')
+  }else if(v?.text)message('Your save changed while refreshing. Unsubmitted text: '+v.text)
+ }catch{}
+}
+$('refreshApp').onclick=async()=>{
+ if(busy||uploading){feedback('A save is in progress. Try refreshing again in a moment.');return}
+ const url=new URL(location.href),id=crypto.randomUUID()
+ url.searchParams.set('fresh',id)
+ const b=$('refreshApp');b.disabled=true;b.textContent='Refreshing…'
+ try{
+  const check=await fetch(url,{cache:'reload'})
+  if(!check.ok)throw Error('Could not reach the latest build.')
+  await check.text()
+  if(busy||uploading)throw Error('A save just started. Try again in a moment.')
+  if(ready&&available(j,i))sessionStorage.setItem('cm-draft-'+id,JSON.stringify({rev,a:j,b:i,text:input.value,corrected,legacyUndo}))
+  location.replace(url.href)
+ }catch(e){b.disabled=false;b.textContent='Hard refresh';message('Refresh stopped. Your local data is still here. '+e.message)}
+}
+
 function updateChain(){
  $('chain').setAttribute('aria-checked',String(chain))
  const last=n?recent[(n-1)%30][2]:'',id=last?ids.get(key(last)):undefined
- $('chainHint').textContent=!chain?'Prefer it when this tier allows it.':j>=items.length?'All pairs complete.':id===undefined?'Ready for your next result.':(j===id||i===id)?'Using your last result now.':focusKey&&ids.has(focusKey)&&eligibleRemaining(ids.get(focusKey))?'Focused concept takes priority.':id>=end?'New item · available in tier '+items[id].c+'.':'No unused pair for it in this tier.'
+ const free=mode!=='strict'
+ $('chainHint').textContent=!chain?(free?'Prefer it whenever a partner is available.':'Prefer it when this tier allows it.'):pending?'Finding a partner…':j>=items.length?'All pairs complete.':id===undefined?'Ready for your next result.':(j===id||i===id)?'Using your last result now.':eligibleRemaining(ids.get(focusKey))?'Focused concept takes priority.':!free&&items[id].c>level?'New item · available in tier '+items[id].c+'.':free?'No unused partner for it yet.':'No unused pair for it in this tier.'
 }
 $('chain').onclick=()=>{
  if(!ready||busy)return
  chain=!chain;localStorage.setItem('cm-chain',chain?'1':'0')
- if(!legacyUndo&&!input.value){choose();render()}
+ if(!corrected&&!input.value){choose();render()}
  else{updateChain();feedback('Setting saved. Finish this pair first.')}
  if(!input.disabled)input.focus({preventScroll:true})
 }
-function line(a,b){let el=document.createElement('div');el.className='line';for(const t of [a,b]){let s=document.createElement('span');s.textContent=t;el.append(s)}$('list').append(el)}
+function line(a,b,star=false){
+ const row=el('div','line'),right=el('span','resultValue')
+ right.append(el('span','',b));if(star)addLike(b,right)
+ row.append(el('span','',a),right);$('list').append(row)
+}
 function tile(k){
  let b=document.createElement('button'),a=items[k];b.className='tile';b.style.setProperty('--shade',['#223c59','#482e2c','#1e403a','#342e54'][k%4]);b.title='Copy '+a.name
  b.innerHTML='<svg viewBox="0 0 64 64">'+(shapes[k]||'<path fill="#a2edda" d="M32 2 58 17v30L32 62 6 47V17Z"/><text x="32" y="42" font-size="29" text-anchor="middle" fill="#143348"></text>')+'</svg><span></span><small>Complexity '+a.c+'</small>'
@@ -181,16 +560,19 @@ function tile(k){
 function feedback(s){$('feedback').classList.remove('discovered');$('feedback').textContent=s}
 function render(){
  updateChain()
- let over=j>=items.length,done=n-tri(start),total=tri(end)-tri(start)
- $('cmp').textContent=over?'All pairs complete':'Complexity '+level
+ showPicker()
+ const over=n===tri(items.length),{done,total,label}=progress()
+ $('cmp').textContent=over?'All pairs complete':label
  $('count').textContent=fmt(done)+' / '+fmt(total);$('bar').max=total;$('bar').value=done
- $('pair').replaceChildren();if(!over){let p=document.createElement('span');p.className='plus';p.textContent='+';$('pair').append(tile(j),p,tile(i))}
- for(const el of [input,$('next'),$('blank')])el.disabled=over
- $('undo').disabled=!n;$('owned').textContent=fmt(items.length)+' concepts';$('done').textContent=fmt(n)+' pairs logged'
+ const pair=$('pair');pair.replaceChildren();pair.classList.toggle('waiting',!!pending)
+ if(pending){pair.textContent='Finding your next pair…'}
+ else if(!over){const p=el('span','plus','+');pair.append(tile(j),p,tile(i))}
+ input.disabled=over;for(const e of [$('next'),$('blank')])e.disabled=over||!!pending
+ $('undo').disabled=!n;$('owned').textContent=fmt(items.length)+' concepts';$('done').textContent=fmt(n)+(n===1?' pair logged':' pairs logged')
  $('choices').replaceChildren();$('list').replaceChildren()
- if(!n)line('Your first 10 pairs use the four starters.','')
- for(let k=n-1;k>=Math.max(0,n-30);k--){let [a,b,x]=recent[k%30];line(items[a].name+' + '+items[b].name,x||'No result')}
- if(over)feedback('Every possible pair from your items is logged.')
+ if(!n)line(mode==='strict'?'Your first 10 pairs use the four starters.':'Your combinations will appear here.','')
+ for(let k=n-1;k>=Math.max(0,n-30);k--){let [a,b,x]=recent[k%30];line(items[a].name+' + '+items[b].name,x||'No result',!!x)}
+ if(over)feedback('Every possible pair from your items is logged.');else if(input.value)suggest()
  updateExploration()
 }
 function suggest(){
@@ -206,7 +588,7 @@ input.onkeydown=e=>{if(e.repeat&&e.key==='Enter'){e.preventDefault();return}
  if(e.ctrlKey&&e.key.toLowerCase()==='z'&&!input.value){e.preventDefault();record(null)}}
 function dialog(title,txt,buttons=[]){$('title').textContent=title;$('body').replaceChildren();let p=document.createElement('p');p.textContent=txt;$('body').append(p);for(const [label,fn] of buttons){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{$('modal').close();fn()};$('body').append(b)}$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
-$('help').onclick=()=>dialog('How it works','Keep Concepts open beside this window. Combine the two items there, then enter the result here. Enter saves and advances. Tab completes a suggestion. Ctrl + Enter records no result. Ctrl + Z with an empty field undoes the last pair. Reuse last result tries the previous right ingredient first, then the left, then another unused partner. Brand-new results unlock in the next tier. Other pairs are shuffled. Each appears once, including self-pairs. A result is one level above its higher ingredient. Known items keep their lowest level. This companion never accesses your game account.')
+$('help').onclick=()=>dialog('How it works','Keep Concepts open beside this window. Combine the two items there, then enter the result here. Enter saves and advances. Tab completes a suggestion. Ctrl + Enter records no result. Ctrl + Z with an empty field undoes the last pair. Strict finishes the lowest tier first. Other modes unlock discoveries immediately. Focus and Reuse last result narrow the choices when possible. Each pair appears once, including self-pairs. A shorter recipe lowers complexity for that concept and its descendants. Neural discovery estimates variety from your history and local favorites. Its predictions are approximate. Refresh your other devices before opening a save with out-of-order pairs. This companion never accesses your game account.')
 // Read-only exploration indexes, rebuilt from the same authoritative pair log.
 // One counter per item, one pair per successful recipe; no new cloud fields.
 let tested=[],recipes=[],focusKey=localStorage.getItem('cm-focus')||'',recipeTotal=0
@@ -216,12 +598,6 @@ function resetExploration(){
 function addExploration(a,b,result){
  tested[a]++;if(b!==a)tested[b]++
  if(result!==undefined){recipes[result].push([a,b]);recipeTotal++}
-}
-function eligibleRemaining(k){
- if(k<0||k>=end)return 0
- // All partners from previous tiers were already tested. The current
- // eligible inventory ends at end; newly discovered items wait for the next tier.
- return Math.max(0,end-tested[k])
 }
 function preferFocus(){
  if(!focusKey||n>=tri(end))return false
@@ -243,10 +619,10 @@ const btn=(txt,fn,cls)=>{const b=el('button',cls,txt);b.type='button';b.onclick=
 function updateExploration(){
  $('openHeat').disabled=$('openGene').disabled=false
  $('heatSummary').textContent=pc(n,tri(items.length))+'% of known pairs'
- $('geneSummary').textContent=fmt(items.length-4)+' discoveries · '+fmt(recipeTotal)+' recipes'
+ $('geneSummary').textContent=fmt(items.length-4)+(items.length===5?' discovery · ':' discoveries · ')+fmt(recipeTotal)+(recipeTotal===1?' recipe':' recipes')
  const k=ids.get(focusKey),active=k!==undefined
  $('focusStrip').hidden=!active
- if(active){const remaining=eligibleRemaining(k);$('focusStatus').textContent=items[k].name+' focused · '+(remaining?fmt(remaining)+' left this tier':n===tri(items.length)?'all known partners tested':'waiting for next eligible tier')}
+ if(active){const remaining=eligibleRemaining(k);$('focusStatus').textContent=items[k].name+' focused · '+(remaining?fmt(remaining)+(mode==='strict'?' left this tier':' left'):mode!=='strict'||tested[k]===items.length?'all known partners tested':'waiting for next eligible tier')}
  if(explorer.open){if(exploreMode==='heat')renderHeat();else renderGene()}
 }
 function setFocus(k){
@@ -254,7 +630,7 @@ function setFocus(k){
  focusKey=k===undefined?'':key(items[k].name)
  if(focusKey)localStorage.setItem('cm-focus',focusKey);else localStorage.removeItem('cm-focus')
  // Don't change an in-progress entry or an exact pair restored by Undo.
- if(!legacyUndo&&!input.value){choose();render()}
+ if(!corrected&&!input.value){choose();render()}
  else{updateExploration();feedback('Focus saved. Finish this pair first.')}
 }
 $('clearFocus').onclick=()=>setFocus()
@@ -307,7 +683,7 @@ function renderHeatDetail(){
  panel.hidden=false;panel.replaceChildren()
  const selected=key(items[k].name)===focusKey,remaining=eligibleRemaining(k)
  panel.append(el('strong','',items[k].name+' · '+pc(tested[k],items.length)+'%'))
- const description=fmt(tested[k])+' of '+fmt(items.length)+' partners tested. '+(k>=end?'Unlocks next tier.':remaining?fmt(remaining)+' unused pairs in the current tier.':'No unused pairs in the current tier.')
+ const description=fmt(tested[k])+' of '+fmt(items.length)+' partners tested. '+(mode!=='strict'?fmt(remaining)+' unused pairs.':items[k].c>level?'Unlocks in tier '+items[k].c+'.':remaining?fmt(remaining)+' unused pairs in the current tier.':'No unused pairs in the current tier.')
  panel.append(el('p','',description))
  const actions=el('div','row'),focus=btn(selected?'Clear focus':'Prioritize this concept',()=>{setFocus(selected?undefined:k);if(!selected){explorer.close();if(!input.disabled)input.focus({preventScroll:true})}},selected?'':'primary')
  const tree=btn('View genealogy',()=>{switchExplore('gene');selectGene(k)})
@@ -434,20 +810,31 @@ function persist(rows,version,from,metaOnly=false){
  tx.oncomplete=()=>{rev=version;channel?.postMessage(rev);ok()};tx.onabort=()=>bad(tx.error||Error('Another window changed the save. Reload before continuing.'))})
 }
 async function record(raw){
- if(busy||!ready||raw===null&&!n||raw!==null&&j>=items.length)return
+ if(busy||!ready||raw===null&&!n||raw!==null&&(pending||j>=items.length))return
  if(raw!==null)prepareAudio()
- busy=true;let prev=level,old=n,oldItems=items.length,undo=raw===null,x=undo?log.pop():raw.trim().replace(/\s+/gu,' '),was=dirty
- if(!undo){const pair=[j,i],oldSlot=slot;choose(false,false);const standardA=j,standardB=i;[j,i]=pair;slot=oldSlot;if(ids.has(key(x)))x=items[ids.get(key(x))].name;log.push(legacyUndo?x:'\0'+seed+(chain||j!==standardA||i!==standardB?':'+j+':'+i:'')+'\0'+x);legacyUndo=false}
+ busy=true
+ const prev=level,old=n,oldItems=items.length,undo=raw===null,was=dirty
+ const undoPair=undo?recent[(n-1)%30]:null
+ let x=undo?log.pop():raw.trim().replace(/\s+/gu,' ')
  try{
+ if(!undo){
+  if(ids.has(key(x)))x=items[ids.get(key(x))].name
+  log.push(encodedResult(x))
+ }
  dirty=true;await persist(log,crypto.randomUUID(),Math.min(n,log.length))
- if(undo){localSeed=seed;localStorage.setItem("cm-seed",seed);cachedPrev='';lastKnown='';rebuild(log);if(x===decode(x)){legacyUndo=true;j=Math.floor((Math.sqrt(8*n+1)-1)/2);i=n-tri(j)}else{let fields=x.split('\0')[1].split(':');if(fields.length===3)selectPair(+fields[1],+fields[2]);else choose(false,false)}}else step(log[n])
- input.value=undo?decode(x):'';feedback(undo?'Undone. Correct the result below.':items.length>oldItems?'New discovery: '+x+' · '+fmt(items.length)+' concepts'+(prev!==level?' · Tier '+level+' unlocked':''):prev!==level?'Tier complete. Now mixing complexity '+level+'.':(x||'No result')+' saved · '+fmt(old+1)+' total')
+ if(undo){
+  localSeed=seed;localStorage.setItem('cm-seed',seed);cachedPrev='';lastKnown=''
+  rebuild(log);restoreUndo(undoPair[0],undoPair[1],x)
+ }else step(log[n])
+ input.value=undo?decode(x):''
+ const advanced=mode==='strict'&&prev<level
+ feedback(undo?'Undone. Correct the result below.':items.length>oldItems?'New discovery: '+x+' · '+fmt(items.length)+' concepts'+(advanced?' · Tier '+level+' unlocked':''):advanced?'Tier complete. Now mixing complexity '+level+'.':(x||'No result')+' saved · '+fmt(old+1)+' total')
  render();if(!undo)animateRecord(items.length>oldItems);input.focus({preventScroll:true});if(undo)input.select()
  }catch(e){dirty=was;await read();fault(e)}finally{busy=false;kick()}
 }
 if(channel)channel.onmessage=async e=>{if(e.data!==rev&&!busy&&!uploading){if(input.value){ready=false;message('Progress changed in another window. Reload before entering another result.');return}await read();feedback('Updated from another window.');kick()}}
 function download(rows=log){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({conceptMaxxer:1,results:rows})],{type:'application/json'}));a.download='ConceptMaxxer-'+rows.length+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({conceptMaxxer:rows.some(row=>row.startsWith('\0v2:'))?2:1,results:rows})],{type:'application/json'}));a.download='ConceptMaxxer-'+rows.length+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 async function replace(rows,cloudRev){
  if(busy||uploading)return
@@ -456,7 +843,7 @@ async function replace(rows,cloudRev){
  await persist(rows,crypto.randomUUID(),0);log=rows;input.value='';render();feedback('Save loaded.');collision=false;message('')
  }catch(e){await read();fault(e)}finally{busy=false;kick()}
 }
-$('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let v=JSON.parse(await f.text());if(v.conceptMaxxer!==1||!Array.isArray(v.results))throw Error('Choose a ConceptMaxxer backup.')
+$('file').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let v=JSON.parse(await f.text());if(![1,2].includes(v.conceptMaxxer)||!Array.isArray(v.results))throw Error('Choose a ConceptMaxxer backup.')
  if(!n||confirm('Load '+v.results.length+' pairs instead of '+n+'? Your current log will download first.')){if(n)download();await replace(v.results)}}catch(e){fault(e)}finally{e.target.value=''}}
 $('sync').onclick=$('backup').onclick=()=>{
  let opts=[['Export JSON',()=>download()],['Import JSON',()=>$('file').click()]]
@@ -628,9 +1015,16 @@ $('sync').onclick=()=>auth&&!auth.currentUser?login():$('backup').click()
 const openDB=indexedDB.open('conceptmaxxer.v1',1)
 openDB.onupgradeneeded=()=>openDB.result.createObjectStore('s')
 openDB.onerror=()=>message('Browser storage unavailable. Enable site data to save progress.')
-openDB.onsuccess=async()=>{db=openDB.result;try{await read();connect()}catch(e){fault(e)}}
-const config=window.ConceptMaxxerFirebase||null
+openDB.onsuccess=async()=>{db=openDB.result;try{await read();restoreDraft();connect()}catch(e){fault(e)}}
+let config=null
+const configLoaded=new Promise(resolve=>{
+ const file=document.createElement('script'),url=new URL('./firebase-config.js?v=2',location.href)
+ if(reloadId)url.searchParams.set('fresh',reloadId)
+ file.onload=()=>{config=window.ConceptMaxxerFirebase||null;resolve()};file.onerror=()=>resolve()
+ file.src=url.href;document.head.append(file)
+})
 async function connect(){
+ await configLoaded
  if(!config)return
  try{
  let [app,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+x+'.js')))
