@@ -132,11 +132,11 @@ const tri=k=>k*(k+1)/2
 let swaps,seed,slot,recent,prevFirst,legacyUndo=false
 let localSeed=Number(localStorage.getItem('cm-seed'))||crypto.getRandomValues(new Uint32Array(1))[0]||1
 localStorage.setItem('cm-seed',localSeed)
-function random(k){let z=(seed+Math.imul(k+1,0x9e3779b9))|0;z=Math.imul(z^(z>>>16),0x21f0aaad);z=Math.imul(z^(z>>>15),0x735a2d97);return ((z^(z>>>15))>>>0)/4294967296}
-function unpack(k){
+function random(k,s=seed){let z=(s+Math.imul(k+1,0x9e3779b9))|0;z=Math.imul(z^(z>>>16),0x21f0aaad);z=Math.imul(z^(z>>>15),0x735a2d97);return ((z^(z>>>15))>>>0)/4294967296}
+function unpack(k,at=n,previous=prevFirst,s=seed){
  let a=Math.floor((Math.sqrt(8*k+1)-1)/2),b=k-tri(a)
- if(random(n*2+1)<.5)[a,b]=[b,a]
- if(a===prevFirst)[a,b]=[b,a]
+ if(random(at*2+1,s)<.5)[a,b]=[b,a]
+ if(a===previous)[a,b]=[b,a]
  return [a,b]
 }
 // Each remaining pair has a unique triangular number. Invert the sparse
@@ -162,11 +162,18 @@ function chooseLegacy(useLast=chain,useFocus=true){
  if(useLast&&preferLast())return
  let left=tri(end)-n
  if(!left){i=j=end;return}
- slot=n+Math.floor(random(2*n)*left)
- ;[j,i]=unpack(swaps.get(slot)??slot)
- if(j===prevFirst&&left>1){
- for(let q=1;q<Math.min(left,12);q++){let t=n+(slot-n+q)%left,[a,b]=unpack(swaps.get(t)??t);if(a!==prevFirst){j=a;i=b;slot=t;break}}
+ ;[j,i,slot]=seededPair(n,left,prevFirst,seed,swaps)
+}
+function seededPair(at,left,previous,s,map){
+ const first=at+Math.floor(random(2*at,s)*left)
+ let original
+ for(let q=0;q<Math.min(left,12);q++){
+  const pos=at+(first-at+q)%left
+  const [a,b]=unpack(map.get(pos)??pos,at,previous,s)
+  if(!q)original=[a,b,pos]
+  if(a!==previous)return [a,b,pos]
  }
+ return original
 }
 function decode(x){return typeof x==='string'&&x.startsWith('\0')?x.slice(x.indexOf('\0',1)+1):x}
 // Preserves the seed-only v1 permutation for the original prefix of any log.
@@ -790,6 +797,7 @@ function animateRecord(newItem){
 }
 </script>
 <script>
+let baseN=null,waitingForDraft=false
 let db,base='',owner='',cloud=null,remote,stopWatch,auth,authSDK,fs,storeDB,uploading=false,dirty=false,collision=false
 const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('conceptmaxxer.v1'):null
 const message=s=>$('notice').textContent=s,statusText=s=>$('sync').textContent=s
@@ -798,7 +806,7 @@ function read(){
  return new Promise((ok,bad)=>{
  let tx=db.transaction('s'),s=tx.objectStore('s'),r=s.get('meta'),data=s.getAll(IDBKeyRange.lowerBound(0),undefined)
  tx.oncomplete=()=>{try{let m=r.result||{};let rows=data.result.filter(x=>typeof x==='string');if(rows.length!==(m.n||0))throw Error('Save length mismatch')
- rebuild(rows);log=rows;rev=m.rev||'';base=m.base||'';owner=m.owner||'';dirty=!!m.dirty;render();ready=true;ok()}catch(e){bad(e)}};tx.onabort=()=>bad(tx.error)})
+ rebuild(rows);log=rows;rev=m.rev||'';base=m.base||'';baseN=m.baseN??(m.dirty?null:m.n||0);owner=m.owner||'';dirty=!!m.dirty;render();ready=true;ok()}catch(e){bad(e)}};tx.onabort=()=>bad(tx.error)})
 }
 function persist(rows,version,from,metaOnly=false){
  return new Promise((ok,bad)=>{
@@ -806,7 +814,7 @@ function persist(rows,version,from,metaOnly=false){
  r.onsuccess=()=>{if((r.result?.rev||'')!==rev){tx.abort();return}
  if(!metaOnly){s.delete(IDBKeyRange.bound(from,Number.MAX_SAFE_INTEGER))
  for(let k=from;k<rows.length;k++)s.put(rows[k],k)}
- s.put({rev:version,n:rows.length,base,owner,dirty},'meta')}
+ s.put({rev:version,n:rows.length,base,baseN,owner,dirty},'meta')}
  tx.oncomplete=()=>{rev=version;channel?.postMessage(rev);ok()};tx.onabort=()=>bad(tx.error||Error('Another window changed the save. Reload before continuing.'))})
 }
 async function record(raw){
@@ -830,16 +838,16 @@ async function record(raw){
  const advanced=mode==='strict'&&prev<level
  feedback(undo?'Undone. Correct the result below.':items.length>oldItems?'New discovery: '+x+' · '+fmt(items.length)+' concepts'+(advanced?' · Tier '+level+' unlocked':''):advanced?'Tier complete. Now mixing complexity '+level+'.':(x||'No result')+' saved · '+fmt(old+1)+' total')
  render();if(!undo)animateRecord(items.length>oldItems);input.focus({preventScroll:true});if(undo)input.select()
- }catch(e){dirty=was;await read();fault(e)}finally{busy=false;kick()}
+ }catch(e){dirty=was;await read();fault(e)}finally{busy=false;if(collision&&rev!==reviewRev)clearReview();kick()}
 }
-if(channel)channel.onmessage=async e=>{if(e.data!==rev&&!busy&&!uploading){if(input.value){ready=false;message('Progress changed in another window. Reload before entering another result.');return}await read();feedback('Updated from another window.');kick()}}
+if(channel)channel.onmessage=async e=>{if(e.data!==rev&&!busy&&!uploading){if(input.value){ready=false;message('Progress changed in another window. Reload before entering another result.');return}await read();clearReview();feedback('Updated from another window.');kick()}}
 function download(rows=log){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({conceptMaxxer:rows.some(row=>row.startsWith('\0v2:'))?2:1,results:rows})],{type:'application/json'}));a.download='ConceptMaxxer-'+rows.length+'-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 async function replace(rows,cloudRev){
  if(busy||uploading)return
  busy=true
- try{cachedPrev='';lastKnown='';rebuild(rows);if(cloudRev!==undefined){base=cloudRev;dirty=false}else dirty=true
+ try{cachedPrev='';lastKnown='';rebuild(rows);if(cloudRev!==undefined){base=cloudRev;baseN=rows.length;dirty=false}else dirty=true
  await persist(rows,crypto.randomUUID(),0);log=rows;input.value='';render();feedback('Save loaded.');collision=false;message('')
  }catch(e){await read();fault(e)}finally{busy=false;kick()}
 }
@@ -850,7 +858,7 @@ $('sync').onclick=$('backup').onclick=()=>{
  let desc='Each result saves in this browser. Export a backup before clearing site data.'
  if(auth){
  if(auth.currentUser){desc='Signed in as '+accountName(auth.currentUser)+'. '+$('sync').textContent+'.'
- opts.push(['Retry sync',()=>{collision=false;kick()}],['Sign out',()=>authSDK.signOut(auth)])
+ opts.push(['Retry sync',()=>{clearReview();kick()}],['Sign out',()=>authSDK.signOut(auth)])
  if(!alias(auth.currentUser)&&owner===auth.currentUser.uid){
  opts.unshift(['Add passkey',()=>addLogin('passkey')],['Linked logins',manage])
  if(auth.currentUser.email.endsWith(suffix)&&!mainKey(auth.currentUser))opts.push(['Replace password with passkey',replacePassword])
@@ -1030,11 +1038,17 @@ async function connect(){
  let [app,A,F]=await Promise.all(['app','auth','firestore'].map(x=>import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+x+'.js')))
  appSDK=app;let instance=app.initializeApp(config,'conceptmaxxer');authSDK=A;auth=A.getAuth(instance);fs=F;storeDB=F.getFirestore(instance)
  A.onAuthStateChanged(auth,user=>{
- stopWatch?.();cloud=null;remote=undefined;collision=false;statusText('Local save')
+ stopWatch?.();cloud=null;remote=undefined;clearReview();waitingForDraft=false;statusText('Local save')
  if(!user){statusText('Connect sync');return}
  const root=alias(user)||user.uid; if(owner&&owner!==root){message('This browser has a save for a different account. Use its original login or a separate browser profile.');return}
  owner=root;cloud=F.doc(storeDB,'conceptMaxxer',owner);statusText('Connecting…')
- stopWatch=F.onSnapshot(cloud,{includeMetadataChanges:true},s=>{if(s.metadata.hasPendingWrites||s.metadata.fromCache)return;remote=s.data()||{rev:'',n:0};kick()},e=>{statusText('Sync error');fault(e)})
+ const watched=cloud
+ stopWatch=F.onSnapshot(cloud,{includeMetadataChanges:true},s=>{
+  if(watched!==cloud||s.metadata.hasPendingWrites||s.metadata.fromCache)return
+  const next=s.data()||{rev:'',n:0}
+  if(next.rev!==remote?.rev)clearReview()
+  remote=next;kick()
+ },e=>{statusText('Sync error');fault(e)})
  })
  }catch(e){statusText('Local save');fault(e)}
 }
@@ -1048,7 +1062,61 @@ async function pull(ref,h){
 }
 async function resolveConflict(){
  let h=remote,ref=cloud
- dialog('Two saves found','This device has '+n+' pairs. Firebase has '+h.n+'. Export a backup before choosing. Nothing is merged automatically.',[['Export local',()=>download()],['Use cloud',async()=>{try{let rows=await pull(ref,h);if(h.rev===remote.rev&&confirm('Replace local progress with '+rows.length+' cloud pairs?')){download();await replace(rows,h.rev)}}catch(e){fault(e)}}],['Keep local',async()=>{try{let rows=await pull(ref,h);if(h.rev===remote.rev&&confirm('Replace '+h.n+' cloud pairs with '+n+' local pairs?')){download(rows);base=h.rev;cachedPrev='';lastKnown='';dirty=true;collision=false;message('');kick(true)}}catch(e){fault(e)}}]])
+ dialog('Two saves found','This device has '+n+' pairs. Firebase has '+h.n+'. Export a backup before choosing. Nothing is merged automatically.',[['Export local',()=>download()],['Use cloud',async()=>{try{let rows=await pull(ref,h);if(h.rev===remote.rev&&confirm('Replace local progress with '+rows.length+' cloud pairs?')){download();await replace(rows,h.rev)}}catch(e){fault(e)}}],['Keep local',async()=>{try{let rows=await pull(ref,h);if(h.rev===remote.rev&&confirm('Replace '+h.n+' cloud pairs with '+n+' local pairs?')){download(rows);base=h.rev;baseN=h.n;cachedPrev='';lastKnown='';dirty=true;clearReview();kick(true)}}catch(e){fault(e)}}]])
+}
+const reviewText='Cloud progress changed. Open Save & sync to choose a save.'
+let reviewRev=''
+function clearReview(){
+ collision=false;reviewRev=''
+ if($('notice').textContent===reviewText)message('')
+}
+input.addEventListener('input',()=>{
+ if(waitingForDraft&&!input.value){waitingForDraft=false;kick()}
+})
+// Compare the same chronological history, including ingredient identity.
+// Explicit IDs, legacy shuffles and reversed ingredients can encode the
+// same experiment. Replay only the remote permutation, never the active UI.
+function matchingPrefix(rows){
+ const limit=Math.min(n,rows.length)
+ let sameBytes=true
+ for(let k=0;k<limit;k++)if(log[k]!==rows[k]){sameBytes=false;break}
+ if(sameBytes)return 'exact'
+ const map=new Map(),inverse=new Map()
+ let bound=4,size=4,previous=-1,v2=false
+ for(let k=0;k<limit;k++){
+  const row=rows[k],x=decode(row),idx=k*3
+  if(typeof x!=='string'||x.length>120||x.includes('\0')||key(x)!==key(decode(log[k])))return false
+  let a,b,pos
+  if(row.startsWith('\0v2:')){
+   const parts=/^\0v2:(\d+):(\d+)\0/.exec(row)
+   if(!parts)return false
+   a=+parts[1];b=+parts[2];v2=true
+  }else{
+   if(v2||k>=tri(bound))return false
+   if(row===x){
+    if(map.size)return false
+    a=Math.floor((Math.sqrt(8*k+1)-1)/2);b=k-tri(a);pos=k
+   }else{
+    const parts=/^\0(\d+)(?::(\d+):(\d+))?\0/.exec(row)
+    if(!parts||+parts[1]<1||+parts[1]>4294967295)return false
+    if(parts[2]===undefined)[a,b,pos]=seededPair(k,tri(bound)-k,previous,+parts[1],map)
+    else{a=+parts[2];b=+parts[3]}
+   }
+   if(Math.max(a,b)>=bound)return false
+  }
+  const p=historyData[idx],q=historyData[idx+1]
+  if(!((a===p&&b===q)||(a===q&&b===p)))return false
+  if(!v2){
+   const id=pairID(a,b);pos??=inverse.get(id)??id
+   if(pos<k||(map.get(pos)??pos)!==id)return false
+   inverse.delete(id)
+   if(pos!==k){const moved=map.get(k)??k;map.set(pos,moved);inverse.set(moved,pos)}
+   map.delete(k);previous=a
+   if(historyData[idx+2]===size)size++
+   if(k+1===tri(bound)){bound=size;map.clear();inverse.clear()}
+  }
+ }
+ return 'equivalent'
 }
 let timer
 function kick(force=false){clearTimeout(timer);if(cloud&&remote&&!collision){statusText('Syncing…');timer=setTimeout(()=>syncNow(force),250)}}
@@ -1060,11 +1128,36 @@ async function syncNow(force){
  try{
  if(h.rev!==base){
  let rows=await pull(ref,h);if(v!==rev||busy||ref!==cloud||remote.rev!==h.rev){kick();return}
- let common=rows.slice(0,Math.min(n,rows.length)).every((x,k)=>x===log[k])
- if((dirty&&(!common||n>rows.length))||input.value){collision=true;statusText('Review saves');message('Cloud progress changed. Open Save & sync to choose a save.');return}
- uploading=false;await replace(rows,h.rev);if(base===h.rev){cachedPrev=h.prev;cacheEnd=h.n-h.tail.length;lastKnown=h.rev}return
+ const match=matchingPrefix(rows)
+ // A genuine rollback relative to a shared base can look like a prefix.
+ // Keep the review when accepting the longer log would erase a competing undo.
+ const rollback=dirty&&baseN!==null&&n!==rows.length&&Math.min(n,rows.length)<baseN
+ if(dirty&&(!match||rollback)){
+  collision=true;reviewRev=rev;statusText('Review saves');message(reviewText);return
  }
- if(!dirty){statusText('Synced');if(h.prev){cachedPrev=h.prev;cacheEnd=h.n-h.tail.length;lastKnown=h.rev}return}
+ waitingForDraft=false
+ if(match&&n===rows.length){
+  // Acknowledge the revision in place, without re-rolling the pair or
+  // touching any draft. Only reuse byte-identical cloud blocks.
+  base=h.rev;baseN=h.n;dirty=false
+  cachedPrev=match==='exact'?h.prev||'':'';lastKnown=match==='exact'?h.rev:'';cacheEnd=h.n-(h.tail||[]).length
+  await persist(log,v,0,true)
+  if(ref===cloud&&v===rev&&!busy&&remote?.rev===h.rev)statusText('Synced')
+  else kick()
+  return
+ }
+ if(match&&dirty&&n>rows.length){
+  // A local continuation can be committed on top of this exact cloud
+  // revision. The transaction below still checks for concurrent writers.
+  force=true
+ }else{
+  if(input.value){waitingForDraft=true;statusText('Sync paused · finish entry');return}
+  uploading=false;await replace(rows,h.rev)
+  if(base===h.rev){cachedPrev=h.prev||'';cacheEnd=h.n-(h.tail||[]).length;lastKnown=h.rev}
+  return
+ }
+ }
+ if(!dirty){statusText('Synced');return}
  const count=n,token=crypto.randomUUID(),cut=Math.floor(count/chunk)*chunk
  let prev=h.prev||'',offset=h.n-(h.tail||[]).length
  if(force||offset>cut||!v||offset&&(!lastKnown||lastKnown!==h.rev)){offset=0;prev=''}
@@ -1076,7 +1169,7 @@ async function syncNow(force){
  await fs.runTransaction(storeDB,async tx=>{let cur=(await tx.get(ref)).data();if((cur?.rev||'')!==h.rev)throw Error('Progress changed. Retry sync.');tx.set(ref,head)})
  if(ref!==cloud)return
  if(remote.rev===h.rev)remote=head
- base=token;if(v===rev){lastKnown=token;cachedPrev=prev;cacheEnd=cut}
+ base=token;baseN=count;if(v===rev){lastKnown=token;cachedPrev=prev;cacheEnd=cut}
  if(!busy&&v===rev){dirty=false;await persist(log,rev,0,true)}
  kick()
  }catch(e){statusText('Saved locally');fault(e)}finally{uploading=false}

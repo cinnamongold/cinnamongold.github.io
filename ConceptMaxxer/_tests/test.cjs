@@ -26,7 +26,8 @@ function env(src){
  run(src)
  return {run,context}
 }
-;(async()=>{
+module.exports={env,source,back}
+if(require.main===module)(async()=>{
  const old=env(programs(previous())[0])
  const legacy=old.run(`(()=>{
   localSeed=237433;rebuild([]);const rows=[],pairs=[]
