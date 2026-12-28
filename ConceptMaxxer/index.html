@@ -108,7 +108,7 @@ footer.row{gap:2px}footer button{padding:8px 6px;font-size:13px}
 <div class="learnBox" id="tasteControl" hidden>
 <label class="checkline"><input id="autoTune" type="checkbox">Auto-adjust to my taste</label>
 <small>Stars and dislikes guide future picks. Each rating weighs the pair 80% and its result 20%. Unrated pairs stay neutral.</small>
-<p id="learningNote"></p>
+<p id="learningNote" aria-live="polite"></p>
 <button id="resetTaste" type="button">Reset taste</button>
 </div>
 <div id="weirdnessControl" class="tuner" hidden>
@@ -125,7 +125,7 @@ footer.row{gap:2px}footer button{padding:8px 6px;font-size:13px}
 <input type="range" min="0" max="100" step="1" id="variety"><small>Avoid themes from the last 10, 50 and 500 discoveries.</small></div>
 <div id="biasControl" class="tuner" hidden>
 <div class="row"><label for="bias">Prefer simpler pairs <output id="biasValue" for="bias"></output></label>
-<button type="button" id="biasLock" aria-label="Lock prefer simpler pairs" hidden>Lock</button></div>
+<button type="button" id="biasLock" aria-label="Lock simplicity preference" hidden>Lock</button></div>
 <input type="range" min="0" max="100" step="1" id="bias"><small>At 0%, complexity has no effect. At 100%, harder pairs are still possible.</small></div>
 <div id="modelControl" class="learnBox" hidden>
 <label class="checkline"><input id="pretrained" type="checkbox">Expanded vocabulary</label>
@@ -618,9 +618,9 @@ function updateControls(){
  const count=activeVotes().length,old=[...liked].filter(s=>ids.has(s)).length
  $('learningNote').textContent=fmt(count)+' combo rating'+(count===1?'':'s')+(old?' · '+fmt(old)+' result favorites':'')+
   (count&&appliedTaste!==tasteRevision?' · updates on the next pick':'')+
-  (automatic?' · drag to lock a value. Unlock to resume learning.':' · turn on auto-adjust to let ratings move the sliders.')
+  (automatic?' · Drag a slider to lock it. Unlock to resume learning.':' · Turn on auto-adjust to let ratings move the sliders.')
  $('modelInfo').textContent=!$('pretrained').checked?'Built-in vocabulary':!pretrained?'Downloads on Apply':modelStatus||'Loads on the next neural pick'
- $('trainingInfo').textContent=failure||('Local WebAssembly · '+fmt(n)+' logged pairs'+(restoredRows?' · '+fmt(restoredRows)+' restored from training cache':''))
+ $('trainingInfo').textContent=failure||('Local WebAssembly · '+fmt(n)+(n===1?' pair logged':' pairs logged')+(restoredRows?' · '+fmt(restoredRows)+' restored from training cache':''))
 }
 $('openPicker').onclick=()=>{
  if(!ready||busy)return
